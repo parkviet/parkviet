@@ -711,6 +711,8 @@ Rails.application.routes.draw do
   # inside the splat. Old /pos-admin bookmarks redirect to /pos.
   get '/pos', to: 'spree/pos/selling_app#show', as: :pos_selling_app
   get '/pos/*path', to: 'spree/pos/selling_app#show', format: false
+  get '/login', to: redirect('/pos/login', status: 302)
+  get '/register', to: redirect('/pos/register', status: 302)
   get '/pos-admin', to: redirect('/pos', status: 301)
   get '/pos-admin/*path', to: redirect('/pos/%{path}', status: 301), format: false
   # The guests' QR order page (apps/table-order), opened from a table's sticker.

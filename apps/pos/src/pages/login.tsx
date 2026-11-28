@@ -162,6 +162,57 @@ function Notice({ tone, children }: { tone: 'error' | 'success'; children: React
   )
 }
 
+const TERMS_URL = 'https://parkviet.com/dieu-khoan'
+const PRIVACY_URL = 'https://parkviet.com/chinh-sach-bao-mat'
+
+function TermsConsentCheckbox({
+  id,
+  checked,
+  onChange,
+}: {
+  id: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <label
+      htmlFor={id}
+      className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted-foreground"
+    >
+      <input
+        id={id}
+        name="accepted_terms"
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="mt-0.5 size-4 shrink-0 rounded border-input accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      />
+      <span>
+        {t('posDashboard.termsPrefix')}
+        <a
+          href={TERMS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {t('posDashboard.termsOfService')}
+        </a>
+        {t('posDashboard.termsAnd')}
+        <a
+          href={PRIVACY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {t('posDashboard.privacyPolicy')}
+        </a>
+        {t('posDashboard.termsSuffix')}
+      </span>
+    </label>
+  )
+}
+
 export function LoginPage() {
   const { t } = useTranslation()
   const auth = useAuth()
@@ -169,8 +220,9 @@ export function LoginPage() {
   // Validated again here: the route already sanitizes it, but this is the
   // last step before the target becomes a navigation.
   const target = safeRedirect(useSearch({ from: '/login' }).redirect) ?? '/'
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
+  const [acceptedTerms, setAcceptedTerms] = useState(true)
   const registration = usePublicRegistrationEnabled()
   // One path for both cases: an already signed-in visit and a fresh sign-in.
   // `href` keeps the remembered search string intact.
@@ -179,12 +231,16 @@ export function LoginPage() {
   }, [auth.isAuthenticated, router, target])
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!acceptedTerms) {
+      setError(t('posDashboard.termsRequired'))
+      return
+    }
     const form = new FormData(event.currentTarget)
-    setError(false)
+    setError(null)
     try {
       await auth.login(String(form.get('email')), String(form.get('password')))
     } catch {
-      setError(true)
+      setError(t('posDashboard.loginFailed'))
     }
   }
   if (auth.isAuthenticated) return null
@@ -249,7 +305,15 @@ export function LoginPage() {
             </button>
           </div>
         </div>
-        {error && <Notice tone="error">{t('posDashboard.loginFailed')}</Notice>}
+        <TermsConsentCheckbox
+          id="login-terms"
+          checked={acceptedTerms}
+          onChange={(next) => {
+            setAcceptedTerms(next)
+            if (next) setError(null)
+          }}
+        />
+        {error && <Notice tone="error">{error}</Notice>}
         <Button type="submit" className="h-11 w-full text-base" disabled={busy}>
           {busy && <Loader2Icon className="size-4 animate-spin" />}
           {t('posDashboard.signIn')}
@@ -289,6 +353,7 @@ export function RegisterPage() {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
 
   useEffect(() => {
     if (auth.isAuthenticated) void router.navigate({ to: '/', replace: true })
@@ -296,6 +361,10 @@ export function RegisterPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!acceptedTerms) {
+      setError(t('posDashboard.termsRequired'))
+      return
+    }
     const form = new FormData(event.currentTarget)
     const storeName = String(form.get('store_name') ?? '').trim()
     const fullName = String(form.get('full_name') ?? '').trim()
@@ -441,6 +510,14 @@ export function RegisterPage() {
                 </button>
               </div>
             </div>
+            <TermsConsentCheckbox
+              id="register-terms"
+              checked={acceptedTerms}
+              onChange={(next) => {
+                setAcceptedTerms(next)
+                if (next) setError(null)
+              }}
+            />
             {error && <Notice tone="error">{error}</Notice>}
             <Button type="submit" className="h-11 w-full text-base" disabled={busy}>
               {busy && <Loader2Icon className="size-4 animate-spin" />}

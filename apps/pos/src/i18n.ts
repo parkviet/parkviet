@@ -54,6 +54,12 @@ const shell = {
       registerPasswordTooShort: 'Password must be at least 6 characters.',
       registerRateLimited: 'Too many attempts. Please wait a few minutes and try again.',
       registerFailed: 'Could not create your store. Please check the information and try again.',
+      termsPrefix: 'I have read and agree to ParkViet’s ',
+      termsOfService: 'Terms of Service',
+      termsAnd: ' and ',
+      privacyPolicy: 'Privacy Policy',
+      termsSuffix: '.',
+      termsRequired: 'Please agree to the Terms of Service and Privacy Policy to continue.',
       loginTasks: {
         branches: {
           title: 'Branches & registers',
@@ -128,6 +134,13 @@ const shell = {
       registerPasswordTooShort: 'Mật khẩu cần tối thiểu 6 ký tự.',
       registerRateLimited: 'Bạn thao tác quá nhiều lần. Vui lòng thử lại sau ít phút.',
       registerFailed: 'Không thể tạo cửa hàng. Vui lòng kiểm tra lại thông tin và thử lại.',
+      termsPrefix: 'Tôi đã đọc và đồng ý với ',
+      termsOfService: 'Điều khoản sử dụng dịch vụ',
+      termsAnd: ' và ',
+      privacyPolicy: 'Chính sách bảo mật',
+      termsSuffix: ' của ParkViet.',
+      termsRequired:
+        'Vui lòng đồng ý với Điều khoản sử dụng dịch vụ và Chính sách bảo mật để tiếp tục.',
       loginTasks: {
         branches: {
           title: 'Chi nhánh & quầy',
