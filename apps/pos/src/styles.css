@@ -14,3 +14,12 @@
   border-radius: var(--radius-card, 0.75rem);
   opacity: 0.12;
 }
+
+/* AppShell uses overflow-hidden on its inset frame and wrapper, which still allows
+   browsers to programmatically scroll them on #hash navigation or scrollIntoView
+   (permanently shifting the inner scroller off-screen with no scrollbar to recover).
+   overflow: clip preserves visual clipping while forbidding programmatic scroll. */
+[data-slot="sidebar-inset"],
+[data-slot="sidebar-wrapper"]:has([data-variant="inset"]) {
+  overflow: clip;
+}

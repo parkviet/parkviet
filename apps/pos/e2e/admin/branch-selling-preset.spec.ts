@@ -55,3 +55,17 @@ test('a reader cannot change the default', async ({ page }) => {
   for (const radio of await card(page).getByRole('radio').all()) await expect(radio).toBeDisabled();
   expect(state.writes).toEqual([]);
 });
+
+test('jumping to the bottom selling preset section keeps the shell frame unclipped', async ({ page }) => {
+  await install(page, { tables: true });
+  const navLink = page.locator('a[href="#features-selling"]');
+  await expect(navLink).toBeVisible();
+  await navLink.click();
+  await expect(card(page)).toBeInViewport();
+  const scrollTops = await page.evaluate(() => ({
+    inset: document.querySelector('[data-slot="sidebar-inset"]')?.scrollTop ?? -1,
+    wrapper: document.querySelector('[data-slot="sidebar-wrapper"]')?.scrollTop ?? -1,
+  }));
+  expect(scrollTops).toEqual({ inset: 0, wrapper: 0 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Chi nhánh chính' })).toBeInViewport();
+});

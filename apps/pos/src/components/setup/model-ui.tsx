@@ -76,7 +76,7 @@ export function ModelCard({
       data-testid={testId}
     >
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
-        <SectionTitle id={id}>
+        <SectionTitle id={id} className="scroll-mt-[calc(var(--spacing-header-height,4rem)+1rem)]">
           {icon}
           {title}
         </SectionTitle>
