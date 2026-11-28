@@ -48,10 +48,12 @@ Mạng:
 ## 3. Cài server LAN
 
 ```bash
-git clone <repo> parkviet && cd parkviet
+git clone --recurse-submodules https://github.com/parkviet/parkviet.git && cd parkviet
 deploy/scripts/install-lan.sh                    # hỏi địa chỉ, gợi ý IP LAN của máy
 # hoặc: deploy/scripts/install-lan.sh http://192.168.1.10
 ```
+
+*(Nếu đã clone mà quên `--recurse-submodules`, chạy `git submodule update --init --recursive` trước khi build; thiếu submodule `server/vendor/gems/spree_vietqr` thì Docker image không build được.)*
 
 Script:
 
@@ -77,6 +79,34 @@ Sau khi chạy:
 2. Firewall của nhà cung cấp (security group) chỉ mở 22, 80, 443. Docker bỏ qua `ufw`, nên dựa vào firewall của nhà cung cấp; compose chỉ publish cổng của Caddy.
 3. `deploy/scripts/install-lan.sh https://pos.ten-quan.vn`: script đặt `POS_TLS_MODE=public`, `POS_CADDY_SITE=pos.ten-quan.vn`. Caddy tự lấy và gia hạn chứng chỉ Let's Encrypt.
 4. Làm tiếp các bước sau cài như mục 3.
+
+### Cài đặt thủ công (không dùng script)
+
+Nếu muốn tự kiểm soát toàn bộ cấu hình (hoặc chạy phía sau reverse proxy / Cloudflare Tunnel sẵn có):
+
+```bash
+cd parkviet/deploy
+cp .env.prod.example .env.prod
+chmod 600 .env.prod
+```
+
+Mở `deploy/.env.prod` và điền:
+
+- Địa chỉ & TLS: `POS_PUBLIC_BASE_URL`, `POS_TLS_MODE` (`none` | `internal` | `public`), `POS_CADDY_SITE` (`http://` | `https://<ip>` | `<domain>`).
+- Sinh toàn bộ secret bằng `openssl` (không giữ lại giá trị `change-me` — `web` sẽ từ chối khởi động nếu còn `change-me`):
+  - `SECRET_KEY_BASE`: `openssl rand -hex 64`
+  - `POSTGRES_PASSWORD`: `openssl rand -hex 24`
+  - `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY`, `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY`, `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT`: mỗi biến một chuỗi `openssl rand -base64 32` riêng.
+  - `MISSION_CONTROL_PASSWORD`: `openssl rand -hex 16`
+- *(Tùy chọn)* Đặt `PARKVIET_PUBLIC_REGISTRATION=true` nếu bạn vận hành máy chủ cho nhiều cửa hàng tự đăng ký tại `/register` (mặc định `false` cho mô hình tự cài 1 cửa hàng).
+
+Sau đó khởi chạy stack:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+```
+
+Kiểm tra trạng thái `healthy` bằng `dc ps` và xem log bằng `dc logs -f web`.
 
 ## 5. HTTPS trên LAN (tùy chọn nâng cao)
 
@@ -142,11 +172,29 @@ Server LAN và mọi thiết bị cùng mạng quán, nên khi router mất WAN:
 ```bash
 cd parkviet/deploy
 dc run --rm --no-deps --entrypoint /bin/sh backup /scripts/backup.sh once
-cd .. && git pull
+cd .. && git pull && git submodule update --init --recursive
 deploy/scripts/install-lan.sh --update
 ```
 
 Migration chạy khi `web` khởi động. Trang **Thông tin server** hiện phiên bản (`git describe`) đang chạy. Cập nhật ngoài giờ bán: `web` khởi động lại mất khoảng một phút.
+
+### Rollback khi nâng cấp gặp sự cố
+
+Ghi lại commit đang chạy trước khi `git pull` (`git rev-parse --short HEAD`). Nếu bản mới gặp lỗi:
+
+```bash
+cd parkviet
+git checkout <tag-hoac-commit-cu>
+git submodule update --init --recursive
+deploy/scripts/install-lan.sh --update
+```
+
+Nếu bản mới đã chạy migration thay đổi cấu trúc bảng, khôi phục thêm bản `.dump` đã tạo ở bước sao lưu trước đó:
+
+```bash
+cd parkviet/deploy
+scripts/restore.sh --replace backups/parkviet-<ngay-gio>.dump
+```
 
 ## 11. Xử lý sự cố
 

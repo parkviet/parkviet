@@ -222,16 +222,83 @@ ParkViet được xây trên [Spree Commerce](https://spreecommerce.org) **6.0.6
 
 Nền tảng còn hỗ trợ **sản phẩm số**, **bán sỉ cho doanh nghiệp** và **sàn nhiều người bán** (`apps/seller-dashboard`). Một số mô hình cần thiết lập thêm, và một số tiện ích mở rộng có thể cần trả phí hoặc có giấy phép riêng. Tham khảo [tài liệu Spree](https://spreecommerce.org/docs).
 
-## Dành cho lập trình viên
+## Triển khai Production (Server LAN hoặc VPS)
+
+Mỗi cửa hàng có thể tự chạy ParkViet production trên **mini PC trong mạng LAN của quán** hoặc trên **VPS riêng** bằng bộ file trong [`deploy/`](deploy/) (`docker-compose.prod.yml`, `Caddyfile`, `.env.prod.example`, `scripts/install-lan.sh`, `scripts/backup.sh`, `scripts/restore.sh`).
+
+### Yêu cầu
+
+- Ubuntu Server 24.04 LTS (hoặc Linux tương đương), **Docker Engine 28.0.1+** kèm plugin `docker compose`, và `openssl`.
+- Phần cứng khuyến nghị: 4 nhân CPU, **8 GB RAM**, SSD 128 GB trở lên (với mini PC tại quán nên có thêm UPS).
+- Clone kèm submodule `spree_vietqr`:
+
+```bash
+git clone --recurse-submodules https://github.com/parkviet/parkviet.git
+cd parkviet
+```
+
+### Cài đặt nhanh bằng script
+
+- **Trên máy chủ LAN tại quán** (IP tĩnh trong mạng nội bộ):
+
+```bash
+deploy/scripts/install-lan.sh http://192.168.1.10
+```
+
+- **Trên VPS có tên miền công khai** (trỏ sẵn bản ghi DNS `A`/`AAAA` về VPS, mở cổng `80`/`443` — Caddy tự cấp và gia hạn chứng chỉ HTTPS Let's Encrypt):
+
+```bash
+deploy/scripts/install-lan.sh https://pos.ten-quan.vn
+```
+
+Script tự tạo `deploy/.env.prod` (quyền `600`) với các khóa bảo mật ngẫu nhiên, build image từ `server/Dockerfile` (gộp API, `/dashboard`, `/pos` và `/table`), khởi chạy `postgres`, `web`, `caddy` và dịch vụ `backup` hằng đêm lúc 02:30.
+
+> [!IMPORTANT]
+> **Sao lưu ngay file `deploy/.env.prod` ra nơi an toàn** (USB hoặc trình quản lý mật khẩu). Nếu mất các khóa `ACTIVE_RECORD_ENCRYPTION_*`, dữ liệu mã hóa trong bản sao lưu sẽ không thể đọc lại.
+
+### Thiết lập lần đầu sau khi cài
+
+1. Lấy đường dẫn tạo tài khoản quản trị đầu tiên (dùng một lần):
+
+```bash
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod \
+  exec web bin/rails spree:setup:token
+```
+
+2. Mở liên kết in ra trên trình duyệt để tạo tài khoản chủ cửa hàng.
+3. Mở `https://pos.ten-quan.vn/pos/` (hoặc `http://192.168.1.10/pos/`), đăng nhập và hoàn tất thiết lập cửa hàng.
+4. *(Tùy chọn cho mô hình nhiều cửa hàng)* Nếu muốn cho phép người dùng tự đăng ký tài khoản & mở cửa hàng mới tại `/register`, đặt `PARKVIET_PUBLIC_REGISTRATION=true` trong `deploy/.env.prod` rồi khởi động lại:
+
+```bash
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod up -d web
+```
+
+### Cập nhật phiên bản & sao lưu
+
+```bash
+# Tạo bản sao lưu ngay trước khi cập nhật
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod \
+  run --rm --no-deps --entrypoint /bin/sh backup /scripts/backup.sh once
+
+# Kéo mã mới (kèm submodule) và build lại
+git pull && git submodule update --init --recursive
+deploy/scripts/install-lan.sh --update
+```
+
+Xem hướng dẫn chi tiết (cấu hình thủ công không dùng script, HTTPS nội bộ trên LAN, Cloudflare Tunnel cho webhook VietQR, sao lưu off-site S3/R2, kiểm thử khôi phục `restore.sh --drill` và xử lý sự cố) tại [Triển khai ParkViet POS trên server LAN hoặc VPS](docs/deploy/pos-lan-vps.md).
+
+## Dành cho lập trình viên (Môi trường Dev)
 
 ### Yêu cầu
 
 - [Docker](https://docs.docker.com/get-docker/) đã cài và đang chạy.
-- Mã nguồn kèm submodule `server/vendor/gems/spree_vietqr`: clone bằng `git clone --recurse-submodules`, hoặc chạy `git submodule update --init` trong bản clone sẵn có. Thiếu thư mục này thì API không build được.
+- Node.js 22+ và `pnpm`.
+- Mã nguồn kèm submodule `server/vendor/gems/spree_vietqr`: clone bằng `git clone --recurse-submodules`, hoặc chạy `git submodule update --init --recursive` trong bản clone sẵn có. Thiếu thư mục này thì API không build được.
 
-### Chạy hệ thống
+### Chạy hệ thống ở chế độ phát triển
 
 ```bash
+pnpm install
 pnpm spree dev
 ```
 
