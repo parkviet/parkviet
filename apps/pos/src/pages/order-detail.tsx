@@ -24,17 +24,15 @@ import { useTranslation } from 'react-i18next'
 import { ModelCard } from '../components/setup/model-ui'
 import { useOrder, useReconcileHandover } from '../hooks/use-orders'
 import { usePosSession } from '../hooks/use-pos-session'
-import { useSession } from '../hooks/use-session'
 import { branchTimeZone, formatInstant } from '../lib/format-time'
 import { OrderTags } from './orders'
 
 export function OrderDetailPage({ orderId }: { orderId: string }) {
   const { t } = useTranslation()
-  const { storeId } = useSession()
   const { context } = usePosSession()
   const branchId = context.data?.selection.branch_id ?? null
   const order = useOrder(orderId, branchId)
-  const backTo = `/${storeId}/orders`
+  const backTo = 'orders'
   if (!order.data)
     return (
       <div className="space-y-6">

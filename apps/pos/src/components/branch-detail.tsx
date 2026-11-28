@@ -107,7 +107,7 @@ function BranchHeader({ scope, recoverable }: { scope: BranchScope; recoverable:
   const { t } = useTranslation()
   const confirm = useConfirm()
   const { context } = usePosSession()
-  const { branch, access, storeId, modules } = scope
+  const { branch, access, modules } = scope
   const locations = useLocationOptions(access.write)
   const write = useStoreWrite()
   const [editing, setEditing] = useState(false)
@@ -141,7 +141,7 @@ function BranchHeader({ scope, recoverable }: { scope: BranchScope; recoverable:
       <PageHeader
         title={branch.name}
         subtitle={branch.code}
-        backTo={access.read ? `/${storeId}/branches` : undefined}
+        backTo={access.read ? 'branches' : undefined}
         badges={
           <ActiveBadge
             active={active}

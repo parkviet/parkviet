@@ -129,3 +129,12 @@ test('features tab hides label formats when measured goods are off', async ({ pa
   await expect(page.getByRole('heading', { name: 'Quy trình bán hàng', exact: true })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Mẫu tem cân' })).toHaveCount(0);
 });
+
+test('header back button on a deep-linked branch page returns to the branches list', async ({ page }) => {
+  await install(page);
+  await page.goto('/store_1/branches/branch_main?branch=branch_main');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Siêu thị Hiền');
+  await page.getByRole('button', { name: /^(Quay lại|Back)$/ }).click();
+  await expect(page).toHaveURL(/\/store_1\/branches(?:\?|$)/);
+  await expect(page.getByRole('heading', { name: 'Chi nhánh', exact: true })).toBeVisible();
+});

@@ -138,6 +138,9 @@ test('staff without payment resolve read the order but cannot reconcile; non-mem
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đơn P00001');
   await expect(page.getByText('Thiếu tồn khi giao — cần đối soát kho')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Giao lại sau đối soát kho' })).toHaveCount(0);
+  await page.getByRole('button', { name: /^(Quay lại|Back)$/ }).click();
+  await expect(page).toHaveURL(/\/store_1\/orders(?:\?|$)/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đơn hàng');
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   await install(page, []);
   await page.goto('/store_1/orders');
