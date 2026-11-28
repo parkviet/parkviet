@@ -273,3 +273,46 @@ test('the compact foot of a grocery counter holds the order and opens a new one 
   await expect.poll(() => sheet.status).toBe('parked');
   await expect(page.getByRole('tab', { name: 'Hóa đơn 2' })).toHaveAttribute('aria-selected', 'true');
 });
+
+test('a retail counter defaults to quick pick, auto-opens a blank tab in shift, and opens a fresh blank tab after payment', async ({
+  page,
+}) => {
+  const world = newWorld({ sellingPreset: undefined });
+  await installRetailApi(page, world);
+  await login(page);
+
+  // Entering an open shift with no drafts automatically opens Hóa đơn 1.
+  await expect(page.getByRole('tab', { name: 'Hóa đơn 1', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  // Default retail layout is "Chọn nhanh, tính tiền sau" (payment in a dialog, compact foot).
+  await expect(page.getByRole('complementary', { name: 'Thông tin thanh toán' })).toHaveCount(0);
+  await openChooser(page);
+  await expect(chooser(page).getByRole('button', { name: /Chọn nhanh, tính tiền sau/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+
+  // Add an item, open payment from the compact foot, and pay in cash.
+  await page.locator('.catalog-panel').getByRole('button', { name: /Gạo ST25/ }).click();
+  const foot = page.locator('.order-foot');
+  await expect(foot).toContainText('100.000');
+  await foot.getByRole('button', { name: /Thanh toán/ }).click();
+  const payDialog = page.getByRole('dialog', { name: 'Thanh toán' });
+  await expect(payDialog).toBeVisible();
+  await payDialog.locator('.payment-panel').getByRole('button', { name: 'Thanh toán', exact: true }).click();
+  const evidence = page.getByRole('dialog').last();
+  await evidence.getByLabel('Khách đưa').fill('100.000');
+  await evidence.getByRole('button', { name: 'Kết thúc', exact: true }).click();
+
+  // Completing payment closes the payment dialog and automatically selects a new empty tab.
+  await expect(payDialog).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Hóa đơn 2', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page.getByRole('tab', { name: 'Hóa đơn 1', exact: true })).toHaveCount(0);
+  await expect(page.locator('#pos-basket')).toContainText('0 mặt hàng');
+});

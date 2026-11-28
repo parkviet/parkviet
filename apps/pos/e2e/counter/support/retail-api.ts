@@ -316,8 +316,11 @@ export function newWorld(
     profile?: World['profile'];
     menu?: MenuWorld;
     vietqr?: boolean;
+    sellingPreset?: World['sellingPreset'];
   } = {},
 ): World {
+  const defaultPreset =
+    !options.modules?.['fnb.tables'] && !options.modules?.['fnb.menu'] ? 'one_step' : undefined;
   return {
     capabilities: options.capabilities ?? FULL_CASHIER,
     features: options.features,
@@ -325,6 +328,7 @@ export function newWorld(
     moduleUsage: options.moduleUsage,
     profile: options.profile,
     menu: options.menu,
+    sellingPreset: 'sellingPreset' in options ? options.sellingPreset : defaultPreset,
     products: [
       ...(options.menu?.items ?? []).map((item) => ({
         id: item.variantId, name: item.name, sku: item.productId.toUpperCase(), barcode: null, price: item.price, mode: 'ordinary' as const,

@@ -154,15 +154,9 @@ export function presetLockReason(
 }
 
 // The sample a branch's modules point at when nobody chose one: table service
-// opens with its tables, a quick counter with its quick screen, and the
-// counter (retail, pay later, timed) keeps its checkout beside the order.
+// opens with its tables, and everything else opens on quick pick (pay on demand).
 export function inferredPreset(context: SellingLayoutContext): SellingPreset {
-  const base = sellingLayoutOf(context);
-  return base === 'table_service'
-    ? 'tables_first'
-    : base === 'quick_counter'
-      ? 'quick'
-      : 'one_step';
+  return sellingLayoutOf(context) === 'table_service' ? 'tables_first' : 'quick';
 }
 
 // The branch's own default when the administrator set one that still fits the

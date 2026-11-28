@@ -1329,7 +1329,7 @@
     "title": "Màn bán hàng mặc định",
     "hint": "Màn bán hàng mà các máy của chi nhánh mở lần đầu. Mỗi máy vẫn tự đổi được ở thanh công cụ trên màn bán hàng, và máy nào chưa chọn sẽ theo mặc định này.",
     "preset_auto": "Tự động theo chức năng",
-    "hint_auto": "Chi nhánh bán theo bàn mở màn bàn, quầy gọi nhanh mở màn chọn nhanh, còn lại mở màn bán và thanh toán một màn.",
+    "hint_auto": "Chi nhánh bán theo bàn mở màn bàn, còn lại mở màn chọn nhanh, tính tiền sau.",
     "preset_tables_first": "Bàn trước, gọi món sau",
     "hint_tables_first": "Sơ đồ bàn là màn chính. Chạm bàn để mở đơn, gọi món, gửi bếp rồi thanh toán khi khách về.",
     "preset_quick": "Chọn nhanh, tính tiền sau",

@@ -35,6 +35,7 @@ import {
 import type { TablePlacement } from '../lib/table-courses';
 import { appendable } from '../lib/table-kitchen';
 import { inSelection, isTableOrder, savedTableSurface, tableOrderOf } from '../lib/tables';
+import { hasUncertainIntents } from '../lib/uncertain-intents';
 import { VEHICLE_COMMISSION_MODULE } from '../lib/vehicle-visits';
 import { workspaceHasContent, workspaceIsSettled, workspacePhase } from '../lib/workspace-content';
 import { createWorkspaceSerializer } from '../lib/workspace-serializer';
@@ -84,6 +85,7 @@ export function useSellingWorkspace(options: { view?: SellingView } = {}) {
   const [query, setQuery] = useState('');
   const [message, setMessage] = useState('');
   const [creating, setCreating] = useState(false);
+  const creatingRef = useRef(false);
   // Commands still running per workspace; every control of that workspace waits.
   const [pendingCounts, setPendingCounts] = useState<Record<string, number>>({});
   const [serializer] = useState(() =>
@@ -131,7 +133,10 @@ export function useSellingWorkspace(options: { view?: SellingView } = {}) {
   // A table order is booked on the branch's table register, which may not be
   // the one selected here: picked on the floor, it joins the tabs while selected.
   const rows = (workspaces.query.data?.data ?? []).filter(
-    (workspace) => !hidden.includes(workspace.id) && inSelection(workspace, selection),
+    (workspace) =>
+      !hidden.includes(workspace.id) &&
+      inSelection(workspace, selection) &&
+      !workspaceIsSettled(workspace),
   );
   const pinned = workspaces.selectedQuery.isError ? undefined : workspaces.selectedQuery.data?.data;
   if (
@@ -606,20 +611,70 @@ export function useSellingWorkspace(options: { view?: SellingView } = {}) {
 
   // The new draft, or null when none was created (not allowed, one already
   // on its way, or refused: the refusal is in the page's message).
-  function createDraft(): Promise<PosWorkspace | null> {
-    if (!canCreate || creating) return Promise.resolve(null);
+  function createDraft(options?: { select?: boolean }): Promise<PosWorkspace | null> {
+    const select = options?.select ?? true;
+    if (!canCreate || creatingRef.current) return Promise.resolve(null);
     const started = scopeRef.current;
     const selectedAtStart = activeIdRef.current;
+    creatingRef.current = true;
     setCreating(true);
     return run(() => workspaces.create(selection.registerId)).then((created) => {
+      creatingRef.current = false;
       setCreating(false);
-      if (created && started === scopeRef.current && selectedAtStart === activeIdRef.current) {
+      if (
+        select &&
+        created &&
+        started === scopeRef.current &&
+        selectedAtStart === activeIdRef.current
+      ) {
+        activeIdRef.current = created.id;
         setActiveId(created.id);
         workspaces.rememberView(created.id, workspaces.page);
       }
       return created ?? null;
     });
   }
+
+  // Counter tabs always keep at least one open invoice once the shift is
+  // open and the list has loaded: entering a shift with no drafts starts an
+  // empty tab instead of forcing the cashier to click "+". Guarded per
+  // scope + shift so a refused create never retries in a loop.
+  const autoCreateKey = `${scope}:${data?.shift?.id ?? ''}`;
+  const autoCreateTried = useRef<string | null>(null);
+  const hasVisibleRows = rows.length > 0;
+  useEffect(() => {
+    if (hasVisibleRows) autoCreateTried.current = null;
+  }, [hasVisibleRows]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: createDraft reads the latest refs
+  useEffect(() => {
+    if (
+      !fallback ||
+      showFloor ||
+      showTabs ||
+      !canCreate ||
+      !listLoaded ||
+      workspaces.query.isFetching ||
+      workspaces.page !== 1 ||
+      requestedOrder.current ||
+      hasVisibleRows ||
+      creatingRef.current ||
+      hasUncertainIntents(staffId ?? undefined, storeId ?? undefined) ||
+      autoCreateTried.current === autoCreateKey
+    )
+      return;
+    autoCreateTried.current = autoCreateKey;
+    void createDraft();
+  }, [
+    fallback,
+    showFloor,
+    showTabs,
+    canCreate,
+    listLoaded,
+    workspaces.query.isFetching,
+    workspaces.page,
+    hasVisibleRows,
+    autoCreateKey,
+  ]);
 
   // Only the lease holder may cancel, and recorded payments must be settled first.
   function cancellable(workspace: PosWorkspace) {

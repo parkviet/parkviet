@@ -150,7 +150,9 @@ test('no-register branch hides the control and supports a real-shaped branch shi
   await page.keyboard.press('Escape');
   await openShift(page);
   await expect(page.getByRole('button', { name: 'Đơn nháp mới' })).toBeEnabled();
-  for (let i = 1; i <= 3; i++) {
+  // Opening a shift with no drafts automatically creates Hóa đơn 1.
+  await expect(page.getByRole('tab', { name: 'Hóa đơn 1', exact: true })).toHaveAttribute('aria-selected', 'true');
+  for (let i = 2; i <= 3; i++) {
     await page.getByRole('button', { name: 'Đơn nháp mới' }).click();
     await expect(page.getByRole('tab', { name: `Hóa đơn ${i}`, exact: true })).toHaveAttribute('aria-selected', 'true');
   }
@@ -249,7 +251,6 @@ test('recovery check explains missing, denied and failed lookups, retaining evid
 test('reload lease conflict waits without repeated reloads, then claims and keeps editing', async ({ page }) => {
   const state = await install(page, 1, [0]);
   await openShift(page);
-  await page.getByRole('button', { name: 'Đơn nháp mới' }).click();
   await expect(page.getByRole('tab', { name: 'Hóa đơn 1', exact: true })).toBeVisible();
   await page.reload();
   const claim = page.getByRole('button', { name: 'Nhận quyền sửa', exact: true });
@@ -286,8 +287,6 @@ test('reload lease conflict waits without repeated reloads, then claims and keep
 
 test('a lost command response still warns and survives reload with the original idempotency key', async ({ page }) => {
   const state = await install(page, 1, [0]);
-  await openShift(page);
-  await expect(page.getByRole('button', { name: 'Đơn nháp mới' })).toBeEnabled();
   const keys: string[] = [];
   let loseResponse = true;
   await page.route('**/pos/workspaces', (route) => {
@@ -295,7 +294,8 @@ test('a lost command response still warns and survives reload with the original 
     keys.push(route.request().postDataJSON().idempotency_key);
     return loseResponse ? route.abort('connectionfailed') : route.fallback();
   });
-  await page.getByRole('button', { name: 'Đơn nháp mới' }).click();
+  await openShift(page);
+  await expect(page.getByRole('button', { name: 'Đơn nháp mới' })).toBeEnabled();
   const warning = page.getByText('Có thao tác chưa rõ kết quả.', { exact: false });
   await expect(warning).toBeVisible();
   page.once('dialog', (dialog) => dialog.accept());

@@ -1341,7 +1341,7 @@
     "title": "Default selling screen",
     "hint": "The selling screen this branch's devices open first. Each device can still change it from the toolbar on the selling screen, and a device that has not chosen follows this default.",
     "preset_auto": "Automatic, from the branch's features",
-    "hint_auto": "A branch with tables opens the table screen, a quick counter opens quick pick, and the rest open one-step sale and payment.",
+    "hint_auto": "A branch with tables opens the table screen; the rest open quick pick, pay later.",
     "preset_tables_first": "Tables first, order later",
     "hint_tables_first": "The table board is the main screen. Tap a table to open an order, add dishes, send to the kitchen and pay when guests leave.",
     "preset_quick": "Quick pick, pay later",

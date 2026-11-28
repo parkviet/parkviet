@@ -65,7 +65,7 @@ describe('presets', () => {
   it('infers the sample from the modules', () => {
     expect(inferredPreset(tables)).toBe('tables_first');
     expect(inferredPreset(quick)).toBe('quick');
-    expect(inferredPreset(retail)).toBe('one_step');
+    expect(inferredPreset(retail)).toBe('quick');
   });
 });
 
