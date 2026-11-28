@@ -30,14 +30,14 @@ RSpec.describe 'Opening another store', type: :request do
     expect(store.reload).to be_default
     expect(owner.reload.spree_admin?(created)).to be(true)
     expect(created.default_channel).to be_present
-    expect(created.default_market).to have_attributes(currency: 'VND', default_locale: 'vi')
+    expect(created.default_market).to have_attributes(currency: 'VND', default_locale: 'vi', tax_inclusive: true)
     expect(created.preferred_timezone).to eq('Asia/Ho_Chi_Minh')
     expect(created.preferred_unit_system).to eq('metric')
     expect(created.preferred_weight_unit).to eq('g')
     expect(created.default_package_type).to have_attributes(dimensions_unit: 'cm', weight_unit: 'g')
     expect(created.stock_locations.where(default: true)).to exist
     expect(Spree::TaxCategory.where(store: created, tax_code: %w[deduction.vat_8 deduction.vat_10]).count).to eq(2)
-    expect(Spree::Pos::TaxRegime.current(created)).to have_attributes(tax_method: 'deduction')
+    expect(Spree::Pos::TaxRegime.current(created)).to have_attributes(tax_method: 'deduction', prices_include_tax: true)
     expect(created.mail_from_address).to eq(store.mail_from_address)
   end
 

@@ -44,17 +44,19 @@ RSpec.describe Spree::Pos::TaxRegimes::Sync do
 
   it 'taxes a product without a category of its own under the store default category' do
     described_class.adopt!(store)
-    product = stocked_product(store, branch, price: 100_000)
+    product = stocked_product(store, branch, price: 110_000)
     product.update_column(:tax_category_id, nil)
     category('deduction.vat_10').update!(is_default: true)
 
-    sale = paid_sale(store, branch, cashier: cashier, price: 100_000, product: Spree::Product.find(product.id))
+    sale = paid_sale(store, branch, cashier: cashier, price: 110_000, product: Spree::Product.find(product.id))
     line = sale.workspace.order.line_items.sole
     expect(line.tax_category).to eq(category('deduction.vat_10'))
-    expect(Spree::TaxLine.where(line_item_id: line.id).pluck(:rate, :amount)).to eq([[BigDecimal('0.1'), BigDecimal('10000')]])
+    expect(Spree::TaxLine.where(line_item_id: line.id).pluck(:rate, :amount, :included)).to eq([[BigDecimal('0.1'), BigDecimal('10000'), true]])
+    expect(sale.workspace.order.reload.total).to eq(BigDecimal('110000'))
   end
 
   it 'adopts a store that sold before the regime without changing a single tax line' do
+    Spree::Market.where(store_id: store.id).find_each { |market| market.update!(tax_inclusive: true) }
     food, special, rate = legacy_seed!
     product = stocked_product(store, branch, price: 108_000)
     product.update!(tax_category: food)
@@ -65,7 +67,8 @@ RSpec.describe Spree::Pos::TaxRegimes::Sync do
     regime = described_class.adopt!(store)
 
     expect(regime).to have_attributes(tax_method: 'deduction', revenue_group: 'group_3', enabled: true,
-                                      prices_include_tax: store.default_market.tax_inclusive)
+                                      prices_include_tax: true)
+    expect(store.default_market.reload.tax_inclusive).to be(true)
     expect(food.reload.tax_code).to eq('deduction.vat_8')
     expect(special.reload.tax_code).to eq('deduction.vat_10')
     expect(rate.reload).to have_attributes(name: 'VAT thực phẩm', amount: BigDecimal('0.08'), deleted_at: nil)

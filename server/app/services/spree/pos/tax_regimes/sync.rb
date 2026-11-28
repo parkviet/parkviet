@@ -44,11 +44,11 @@ module Spree
           VnTaxCatalog.options(method).to_h { |option| [option[:code], category!(store, option)] }
         end
 
-        # The first regime of a store, from the categories it already has, so
-        # it sells exactly as before: the legacy food and special categories
-        # become their deduction options with their rates and schedules, the
-        # store's default category the option matching its rate (none: not
-        # taxed), and prices include tax as the default market says.
+        # The first regime of a store, from the categories it already has:
+        # legacy food and special categories become their deduction options
+        # with their rates and schedules, the store's default category the
+        # option matching its rate (none: not taxed), and prices include tax
+        # by default as retail and F&B prices in Vietnam do.
         def adopt!(store)
           ApplicationRecord.transaction do
             store.lock!
@@ -61,7 +61,7 @@ module Spree
             group = VnTaxCatalog.revenue_group('group_3')
             regime = TaxRegime.create!(
               store: store, enabled: true, tax_method: 'deduction', revenue_group: group[:code], pit_method: group[:pit_methods].first,
-              pit_income_rate: group[:pit_income_rate], prices_include_tax: store_market(store)&.tax_inclusive != false,
+              pit_income_rate: group[:pit_income_rate], prices_include_tax: true,
               apply_reduction: false, threshold_warning: true, **TaxRegime::ROLES.to_h { |role| [:"default_#{role}_tax_category", categories.fetch(item)] }
             )
             call(store: store, regime: regime, previous: nil)
@@ -204,10 +204,6 @@ module Spree
           return nil unless rates.one? && rates.first.country_code == VN
 
           VnTaxCatalog.options('deduction').find { |option| option[:kind] == 'rate' && option[:vat_rate] == rates.first.amount }&.fetch(:code)
-        end
-
-        def store_market(store)
-          Spree::Market.where(store_id: store.id).order(default: :desc, id: :asc).first
         end
 
         # Names are unique per store among live rows; a taken one gets the

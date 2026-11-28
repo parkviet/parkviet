@@ -62,6 +62,7 @@ module Spree
             raise Conflict.new('Table orders need a register to be booked on.', reason: REGISTER_MISSING) if tables && register_params.nil?
 
             ensure_sales_channel!(store, actor)
+            TaxCategories.seed!(store)
             store_profile = StoreProfile.create!(store: store, profile_key: chosen.first, profile_keys: chosen,
                                                  profile_version: BusinessProfiles.version,
                                                  interests: interests!(payload['interests']),
