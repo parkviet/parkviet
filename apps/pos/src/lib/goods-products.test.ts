@@ -118,9 +118,10 @@ describe('generated SKU', () => {
 })
 
 describe('image check', () => {
-  it('accepts PNG and JPG up to 2 MB', () => {
+  it('accepts PNG, JPG and WebP up to 2 MB', () => {
     expect(imageProblem({ type: 'image/png', size: 2 * 1024 * 1024 })).toBeNull()
-    expect(imageProblem({ type: 'image/webp', size: 10 })).toBe('type')
+    expect(imageProblem({ type: 'image/webp', size: 10 })).toBeNull()
+    expect(imageProblem({ type: 'image/svg+xml', size: 10 })).toBe('type')
     expect(imageProblem({ type: 'image/jpeg', size: 2 * 1024 * 1024 + 1 })).toBe('size')
   })
 })

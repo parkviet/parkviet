@@ -201,7 +201,7 @@ export function nextSku(existing: readonly (string | null | undefined)[], prefix
 }
 
 // Product images the form accepts.
-export const IMAGE_TYPES = ['image/png', 'image/jpeg'] as const
+export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const
 export const IMAGE_MAX_BYTES = 2 * 1024 * 1024
 export function imageProblem(file: { type: string; size: number }) {
   if (!(IMAGE_TYPES as readonly string[]).includes(file.type)) return 'type' as const

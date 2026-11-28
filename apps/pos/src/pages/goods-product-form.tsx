@@ -56,6 +56,7 @@ import {
   formFromProduct,
   type GoodsKind,
   type GoodsProductFormValues,
+  IMAGE_TYPES,
   imageProblem,
   optionVariants,
   type ParsedGoodsProduct,
@@ -1040,7 +1041,7 @@ function ImageField({
           <Input
             id={id}
             type="file"
-            accept="image/png,image/jpeg"
+            accept={IMAGE_TYPES.join(',')}
             aria-describedby={describedBy}
             aria-invalid={Boolean(error)}
             onChange={(event) => onPick(event.target.files?.[0] ?? null)}
