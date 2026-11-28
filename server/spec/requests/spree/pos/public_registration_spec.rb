@@ -84,6 +84,13 @@ RSpec.describe 'Public POS registration', type: :request do
         expect(user.spree_admin?(store)).to be(true)
         expect(user.spree_admin?(default_store)).to be(false)
         expect(store.default_market).to have_attributes(currency: 'VND', default_locale: 'vi')
+        expect(store.default_currency).to eq('VND')
+        expect(store.default_locale).to eq('vi')
+        expect(store.preferred_admin_locale).to eq('vi')
+        expect(store.preferred_timezone).to eq('Asia/Ho_Chi_Minh')
+        expect(store.preferred_unit_system).to eq('metric')
+        expect(store.preferred_weight_unit).to eq('g')
+        expect(store.default_package_type).to have_attributes(dimensions_unit: 'cm', weight_unit: 'g')
         expect(Spree::TaxCategory.where(store: store, tax_code: %w[deduction.vat_8 deduction.vat_10]).count).to eq(2)
 
         # Immediately sign in and verify onboarding is ready on the new store
@@ -95,6 +102,9 @@ RSpec.describe 'Public POS registration', type: :request do
             headers: { 'Authorization' => "Bearer #{token}", 'X-Spree-Store-Id' => store.prefixed_id },
             as: :json
         expect(response).to have_http_status(:ok)
+        expect(response.parsed_body.dig('store', 'timezone')).to eq('Asia/Ho_Chi_Minh')
+        expect(response.parsed_body.dig('store', 'currency')).to eq('VND')
+        expect(response.parsed_body.dig('store', 'locale')).to eq('vi')
         expect(response.parsed_body.dig('onboarding', 'required')).to be(true)
         expect(response.parsed_body.dig('onboarding', 'can_setup')).to be(true)
       end

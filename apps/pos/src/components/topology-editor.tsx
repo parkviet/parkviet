@@ -1,7 +1,7 @@
 import { type BusinessProfile, profileLabelKey } from '@shared/pos-modules'
 import { describeFailure } from '@shared/request-failure'
 import { defaultsFromProfile } from '@shared/setup-wizard'
-import { mapSpreeErrorsToForm, TimezoneCombobox } from '@spree/dashboard-core'
+import { mapSpreeErrorsToForm } from '@spree/dashboard-core'
 import {
   Button,
   Checkbox,
@@ -21,6 +21,7 @@ import { branchBody, branchSchema } from '../schemas/branch'
 import { membershipSchema } from '../schemas/membership'
 import { registerSchema } from '../schemas/register'
 import { CapabilityChecklist } from './capability-checklist'
+import { PosTimezoneCombobox } from './pos-timezone-combobox'
 import { TopologyDialog } from './topology-dialog'
 import { Input, TopologyField, TopologySelect } from './topology-fields'
 
@@ -340,7 +341,7 @@ export function TopologyEditor({
                     error={form.formState.errors.timezone?.message}
                   >
                     {(id) => (
-                      <TimezoneCombobox
+                      <PosTimezoneCombobox
                         id={id}
                         value={draft.timezone}
                         invalid={Boolean(form.formState.errors.timezone)}
