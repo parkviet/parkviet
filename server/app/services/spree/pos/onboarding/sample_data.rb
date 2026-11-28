@@ -123,7 +123,6 @@ module Spree
         def seed_products(categories, modifier_groups)
           food_tax = Spree::TaxCategory.find_by(store_id: @store.id, tax_code: 'deduction.vat_8')
           drink_tax = Spree::TaxCategory.find_by(store_id: @store.id, tax_code: 'deduction.vat_10')
-          prefix = @branch.code.to_s.upcase.gsub(/[^A-Z0-9]/, '').presence || 'POS'
           cup_labels = @modules['fnb.cup_label'] == true
           created = []
 
@@ -132,7 +131,7 @@ module Spree
             Array(cat_entry['products']).each do |row|
               is_bar = row['bar'] == true
               is_service = row['service'] == true
-              sku = "#{prefix}-#{row.fetch('sku')}"
+              sku = unique_sku(row.fetch('sku'))
 
               product = Spree::Product.new(
                 store: @store,
@@ -166,6 +165,15 @@ module Spree
           end
 
           created
+        end
+
+        def unique_sku(base)
+          scope = Spree::Variant.joins(:product).where(spree_products: { store_id: @store.id })
+          return base unless scope.exists?(sku: base)
+
+          suffix = 2
+          suffix += 1 while scope.exists?(sku: "#{base}-#{suffix}")
+          "#{base}-#{suffix}"
         end
 
         def attach_modifiers(product, modifier_groups, is_bar:)

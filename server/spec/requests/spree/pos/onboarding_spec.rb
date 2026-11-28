@@ -396,6 +396,7 @@ RSpec.describe 'POS onboarding', type: :request, pos_modules: :default, pos_feat
       )
       expect(Spree::Category.where(store_id: store.id).pluck(:name)).to include('Giảm đau & Hạ sốt', 'Vitamin & Khoáng chất', 'Vật tư y tế')
       expect(Spree::Pos::BranchProduct.where(branch: branch).count).to eq(8)
+      expect(Spree::Variant.joins(:product).where(spree_products: { store_id: store.id }).pluck(:sku)).to include('PARA-500', 'VITC-500')
       expect(Spree::Pos::Workspace.where(branch: branch, operational_status: 'completed').count).to eq(3)
       expect(Spree::Order.where(store: store, status: 'placed').count).to eq(3)
       expect(Spree::Pos::Area.where(branch: branch)).to be_empty
