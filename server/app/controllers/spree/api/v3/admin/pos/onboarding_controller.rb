@@ -22,7 +22,7 @@ module Spree
                 interests: params[:interests], register: params[:register],
                 grant_self: params[:grant_self], features: params[:features],
                 disabled_modules: params[:disabled_modules], fnb_setup: params[:fnb_setup],
-                answers: params[:answers]
+                answers: params[:answers], seed_sample_data: params[:seed_sample_data]
               )
               render json: { data: data }, status: :created
             end

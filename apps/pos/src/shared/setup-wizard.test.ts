@@ -694,4 +694,14 @@ describe('table service at setup', () => {
     expect(stepProblems(ready('nha_hang', [blank]), 5, options)).toEqual(['table-register']);
     expect(stepProblems(ready('nha_hang'), 5, options)).toEqual([]);
   });
+
+  it('omits seed_sample_data by default and sends true when ticked', () => {
+    const off = ready('nha_hang');
+    expect(off.seedSampleData).toBe(false);
+    expect(onboardingPayload(off, restaurant)).not.toHaveProperty('seed_sample_data');
+
+    const on = ready('nha_hang', [{ type: 'seed-sample-data', value: true }]);
+    expect(on.seedSampleData).toBe(true);
+    expect(onboardingPayload(on, restaurant).seed_sample_data).toBe(true);
+  });
 });

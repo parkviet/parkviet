@@ -1,0 +1,423 @@
+# Sample data definitions for first-run POS onboarding (`seed_sample_data: true`).
+# Loaded by `Spree::Pos::Onboarding::SampleData`. Every available profile in
+# `config/pos/business_profiles.yml` has an entry here; when multiple profiles
+# are chosen, the primary profile (`profile_keys.first`) is seeded.
+profiles:
+  tap_hoa_sieu_thi:
+    categories:
+      - name: Thực phẩm khô
+        products:
+          - { name: Gạo ST25 túi 5kg, price: 165000, sku: GAO-ST25, stock: 40 }
+          - { name: Mì Hảo Hảo tôm chua cay, price: 4500, sku: MI-HH, stock: 200 }
+          - { name: Trứng gà ta hộp 10 quả, price: 38000, sku: TRUNG-10, stock: 35 }
+      - name: Đồ uống & Sữa
+        products:
+          - { name: Sữa tươi Vinamilk không đường 1L, price: 34000, sku: SUA-1L, stock: 60 }
+          - { name: Nước khoáng LaVie 500ml, price: 6000, sku: LAVIE-500, stock: 150 }
+          - { name: Cà phê hòa tan G7 hộp 18 gói, price: 62000, sku: CF-G7, stock: 45 }
+      - name: Gia vị & Hóa mỹ phẩm
+        products:
+          - { name: Nước mắm Nam Ngư 750ml, price: 44000, sku: NM-750, stock: 50 }
+          - { name: Dầu ăn Neptune Light 1L, price: 58000, sku: DAU-1L, stock: 45 }
+          - { name: Nước giặt OMO Matic 3.6kg, price: 195000, sku: OMO-36, stock: 25 }
+
+  thoi_trang:
+    categories:
+      - name: Áo
+        products:
+          - { name: Áo thun cotton basic trắng, price: 189000, sku: AO-THUN-01, stock: 40 }
+          - { name: Áo sơ mi Oxford xanh nhạt, price: 320000, sku: AO-SOMI-02, stock: 30 }
+          - { name: Áo polo nam phối cổ, price: 279000, sku: AO-POLO-03, stock: 35 }
+      - name: Quần & Váy
+        products:
+          - { name: Quần jean ống đứng xanh đậm, price: 450000, sku: QUAN-JEAN-01, stock: 25 }
+          - { name: Quần tây công sở đen, price: 390000, sku: QUAN-TAY-02, stock: 28 }
+          - { name: Chân váy chữ A màu be, price: 295000, sku: VAY-A-03, stock: 20 }
+      - name: Phụ kiện
+        products:
+          - { name: Thắt lưng da bò bản 3.5cm, price: 250000, sku: PK-TL-01, stock: 30 }
+          - { name: Túi tote vải canvas, price: 145000, sku: PK-TUI-02, stock: 45 }
+
+  dien_tu_dien_may:
+    categories:
+      - name: Điện thoại & Phụ kiện
+        products:
+          - { name: Tai nghe Bluetooth chống ồn, price: 890000, sku: TN-BT-01, stock: 25 }
+          - { name: Sạc nhanh USB-C 65W GaN, price: 490000, sku: SAC-65W, stock: 40 }
+          - { name: Pin sạc dự phòng 10000mAh, price: 420000, sku: SDP-10K, stock: 35 }
+      - name: Điện gia dụng
+        products:
+          - { name: Nồi chiên không dầu 6L, price: 1890000, sku: NCKD-6L, stock: 12 }
+          - { name: Ấm siêu tốc inox 1.8L, price: 350000, sku: AST-18, stock: 30 }
+          - { name: Máy xay sinh tố đa năng, price: 790000, sku: MXST-01, stock: 18 }
+      - name: Thiết bị văn phòng
+        products:
+          - { name: Chuột không dây silent, price: 290000, sku: CHUOT-WL, stock: 45 }
+          - { name: Bàn phím cơ không dây 75%, price: 1250000, sku: BP-CO-75, stock: 15 }
+
+  vat_lieu_xay_dung:
+    categories:
+      - name: Vật liệu thô
+        products:
+          - { name: Xi măng PCB40 bao 50kg, price: 92000, sku: XM-PCB40, stock: 200 }
+          - { name: Thép cây D10 Hòa Phát, price: 128000, sku: THEP-D10, stock: 150 }
+          - { name: Gạch ống tuynel 8x8x18 (100 viên), price: 145000, sku: GACH-100, stock: 100 }
+      - name: Sơn & Chống thấm
+        products:
+          - { name: Sơn nước nội thất trắng thùng 18L, price: 1350000, sku: SON-18L, stock: 25 }
+          - { name: Chất chống thấm pha xi măng 20kg, price: 1680000, sku: CT-20KG, stock: 20 }
+      - name: Điện nước & Kim khí
+        products:
+          - { name: Ống nhựa PVC Bình Minh phi 27 (cây 4m), price: 42000, sku: PVC-27, stock: 120 }
+          - { name: Keo dán gạch Weber 25kg, price: 195000, sku: KEO-25KG, stock: 60 }
+
+  nong_san_thuc_pham:
+    categories:
+      - name: Rau củ quả tươi
+        products:
+          - { name: Cà chua bi Đà Lạt (kg), price: 45000, sku: CA-CHUA, stock: 40 }
+          - { name: Bắp cải thảo sạch (kg), price: 28000, sku: CAI-THAO, stock: 50 }
+          - { name: Khoai lang mật Đà Lạt (kg), price: 36000, sku: KHOAI-MAT, stock: 60 }
+      - name: Trái cây theo mùa
+        products:
+          - { name: Xoài cát Hòa Lộc (kg), price: 75000, sku: XOAI-HL, stock: 35 }
+          - { name: Cam sành Vĩnh Long (kg), price: 32000, sku: CAM-SANH, stock: 80 }
+          - { name: Bơ sáp Đắk Lắk (kg), price: 55000, sku: BO-SAP, stock: 45 }
+      - name: Thịt & Hải sản tươi
+        products:
+          - { name: Thịt ba rọi heo sạch (kg), price: 155000, sku: BAROI-KG, stock: 30 }
+          - { name: Tôm thẻ tươi loại 1 (kg), price: 210000, sku: TOM-THE, stock: 25 }
+
+  nha_thuoc:
+    categories:
+      - name: Giảm đau & Hạ sốt
+        products:
+          - { name: Paracetamol 500mg hộp 10 vỉ, price: 45000, sku: PARA-500, stock: 80 }
+          - { name: Viên sủi Efferalgan 500mg tuýp 16 viên, price: 62000, sku: EFFE-500, stock: 50 }
+          - { name: Miếng dán hạ sốt trẻ em hộp 6 miếng, price: 48000, sku: DAN-HS, stock: 60 }
+      - name: Vitamin & Khoáng chất
+        products:
+          - { name: Vitamin C 500mg lọ 60 viên, price: 95000, sku: VITC-500, stock: 45 }
+          - { name: Dầu cá Omega-3 lọ 100 viên, price: 240000, sku: OMEGA-3, stock: 35 }
+          - { name: Men vi sinh tiêu hóa hộp 20 ống, price: 135000, sku: MEN-VS, stock: 40 }
+      - name: Vật tư y tế
+        products:
+          - { name: Khẩu trang y tế 4 lớp hộp 50 cái, price: 35000, sku: KT-50, stock: 120 }
+          - { name: Nước muối sinh lý 0.9% chai 500ml, price: 12000, sku: NMSL-500, stock: 150 }
+
+  xe_may_moc:
+    categories:
+      - name: Dầu nhớt & Bảo dưỡng
+        products:
+          - { name: Dầu nhớt xe số 4T 0.8L, price: 115000, sku: NHOT-4T, stock: 80 }
+          - { name: Dầu nhớt xe tay ga tổng hợp 1L, price: 185000, sku: NHOT-GA, stock: 60 }
+          - { name: Dung dịch vệ sinh kim phun, price: 95000, sku: VS-KP, stock: 50 }
+      - name: Phụ tùng thay thế
+        products:
+          - { name: Lốp không săm 90/90-14, price: 480000, sku: LOP-14, stock: 25 }
+          - { name: Ắc quy khô 12V-5Ah, price: 360000, sku: ACQUY-5A, stock: 30 }
+          - { name: Bộ nhông sên dĩa xe số, price: 320000, sku: NSD-01, stock: 20 }
+      - name: Phụ kiện xe
+        products:
+          - { name: Mũ bảo hiểm nửa đầu kính âm, price: 290000, sku: MBH-01, stock: 35 }
+          - { name: Gương chiếu hậu thời trang (cặp), price: 160000, sku: GUONG-01, stock: 40 }
+
+  my_pham:
+    categories:
+      - name: Chăm sóc da
+        products:
+          - { name: Sữa rửa mặt dịu nhẹ 150ml, price: 185000, sku: SRM-150, stock: 50 }
+          - { name: Kem chống nắng SPF50+ PA++++ 50ml, price: 320000, sku: KCN-50, stock: 45 }
+          - { name: Serum cấp ẩm Hyaluronic Acid 30ml, price: 380000, sku: SERUM-HA, stock: 30 }
+      - name: Trang điểm
+        products:
+          - { name: Son kem lì màu đỏ đất, price: 240000, sku: SON-01, stock: 60 }
+          - { name: Phấn nước Cushion che phủ tự nhiên, price: 410000, sku: CUSHION-01, stock: 25 }
+      - name: Chăm sóc tóc & Cơ thể
+        products:
+          - { name: Dầu gội thảo mộc 500ml, price: 210000, sku: DGOI-500, stock: 40 }
+          - { name: Sữa tắm dưỡng ẩm hoa anh đào 500ml, price: 175000, sku: STAM-500, stock: 45 }
+
+  noi_that_gia_dung:
+    categories:
+      - name: Đồ gia dụng nhà bếp
+        products:
+          - { name: Bộ nồi inox 3 đáy 3 chiếc, price: 890000, sku: BO-NOI-3, stock: 20 }
+          - { name: Chảo chống dính đáy từ 26cm, price: 320000, sku: CHAO-26, stock: 35 }
+          - { name: Bình giữ nhiệt inox 750ml, price: 245000, sku: BGN-750, stock: 50 }
+      - name: Nội thất phòng khách & ngủ
+        products:
+          - { name: Đèn bàn đọc sách LED chống cận, price: 390000, sku: DEN-LED, stock: 30 }
+          - { name: Gối cao su non công thái học, price: 450000, sku: GOI-CSN, stock: 25 }
+          - { name: Kệ gỗ trang trí 3 tầng, price: 680000, sku: KE-GO-3T, stock: 15 }
+      - name: Tiện ích gia đình
+        products:
+          - { name: Hộp đựng thực phẩm thủy tinh 1L, price: 125000, sku: HOP-TT-1L, stock: 60 }
+          - { name: Bộ cây lau nhà tự vắt, price: 340000, sku: CLN-01, stock: 25 }
+
+  me_be:
+    categories:
+      - name: Sữa & Dinh dưỡng
+        products:
+          - { name: Sữa công thức cho bé hộp 800g, price: 540000, sku: SUA-800G, stock: 30 }
+          - { name: Bánh ăn dặm hữu cơ vị chuối, price: 68000, sku: BANH-AD, stock: 60 }
+          - { name: Ngũ cốc lợi sữa cho mẹ 500g, price: 195000, sku: NGU-COC, stock: 40 }
+      - name: Tã bỉm & Vệ sinh
+        products:
+          - { name: Tã quần size M gói 60 miếng, price: 285000, sku: TA-M60, stock: 45 }
+          - { name: Khăn ướt không mùi gói 100 tờ, price: 32000, sku: KU-100, stock: 100 }
+          - { name: Sữa tắm gội toàn thân cho bé 400ml, price: 165000, sku: STG-BE, stock: 40 }
+      - name: Đồ dùng cho bé
+        products:
+          - { name: Bình sữa PPSU cổ rộng 240ml, price: 260000, sku: BINH-240, stock: 35 }
+          - { name: Bộ quần áo cotton sơ sinh, price: 145000, sku: QA-SS, stock: 50 }
+
+  sach_van_phong_pham:
+    categories:
+      - name: Sách
+        products:
+          - { name: Đắc Nhân Tâm (bìa mềm), price: 86000, sku: SACH-DNT, stock: 50 }
+          - { name: Nhà Giả Kim, price: 79000, sku: SACH-NGK, stock: 45 }
+          - { name: Tư Duy Nhanh và Chậm, price: 185000, sku: SACH-TDNC, stock: 30 }
+      - name: Dụng cụ viết & Sổ vở
+        products:
+          - { name: Bút bi Thiên Long TL-027 xanh, price: 5000, sku: BUT-027, stock: 300 }
+          - { name: Sổ tay bìa da A5 200 trang, price: 65000, sku: SO-A5, stock: 80 }
+          - { name: Bộ bút dạ quang 6 màu pastel, price: 48000, sku: BUT-DQ6, stock: 70 }
+      - name: Giấy & Đồ dùng văn phòng
+        products:
+          - { name: Giấy in A4 Double A 80gsm (ram 500 tờ), price: 88000, sku: GIAY-A4, stock: 60 }
+          - { name: Bìa còng hồ sơ 7cm, price: 42000, sku: BIA-7CM, stock: 90 }
+
+  hoa_qua_tang:
+    categories:
+      - name: Hoa tươi bó
+        products:
+          - { name: Bó hoa hồng đỏ 15 bông, price: 450000, sku: HOA-HD15, stock: 20 }
+          - { name: Bó hoa hướng dương rực rỡ, price: 380000, sku: HOA-HDG, stock: 20 }
+          - { name: Bó hoa baby trắng tinh khôi, price: 320000, sku: HOA-BABY, stock: 25 }
+      - name: Giỏ hoa & Lẵng hoa
+        products:
+          - { name: Giỏ hoa chúc mừng khai trương, price: 850000, sku: GIO-KT, stock: 10 }
+          - { name: Giỏ trái cây & hoa nhập khẩu, price: 950000, sku: GIO-TC, stock: 10 }
+      - name: Quà tặng kèm
+        products:
+          - { name: Gấu bông teddy 40cm, price: 220000, sku: GAU-40, stock: 30 }
+          - { name: Thiệp chúc mừng thiết kế thủ công, price: 25000, sku: THIEP-01, stock: 100 }
+
+  khac:
+    categories:
+      - name: Sản phẩm tiêu chuẩn
+        products:
+          - { name: Sản phẩm mẫu A, price: 120000, sku: SP-MAU-A, stock: 50 }
+          - { name: Sản phẩm mẫu B, price: 250000, sku: SP-MAU-B, stock: 40 }
+          - { name: Sản phẩm mẫu C, price: 85000, sku: SP-MAU-C, stock: 60 }
+      - name: Phụ kiện & Dịch vụ
+        products:
+          - { name: Gói dịch vụ tiêu chuẩn, price: 350000, sku: DV-TC, stock: 30 }
+          - { name: Phụ kiện đi kèm loại 1, price: 65000, sku: PK-L1, stock: 80 }
+          - { name: Combo tiết kiệm, price: 420000, sku: COMBO-01, stock: 25 }
+
+  quan_an:
+    categories:
+      - name: Món chính
+        products:
+          - { name: Phở bò tái chín, price: 55000, sku: PHO-BO, stock: 200 }
+          - { name: Bún chả Hà Nội, price: 50000, sku: BUN-CHA, stock: 200 }
+          - { name: Cơm tấm sườn bì chả, price: 55000, sku: COM-TAM, stock: 200 }
+          - { name: Bún bò Huế đặc biệt, price: 60000, sku: BUN-BO, stock: 200 }
+      - name: Món ăn kèm
+        products:
+          - { name: Nem rán giòn (4 cái), price: 40000, sku: NEM-RAN, stock: 150 }
+          - { name: Quẩy nóng (đĩa), price: 10000, sku: QUAY, stock: 200 }
+      - name: Đồ uống
+        products:
+          - { name: Trà đá, price: 5000, sku: TRA-DA, stock: 500, bar: true }
+          - { name: Trà chanh tươi, price: 20000, sku: TRA-CHANH, stock: 200, bar: true }
+          - { name: Nước ngọt Coca-Cola, price: 20000, sku: COCA, stock: 200, bar: true }
+    modifiers:
+      - name: Độ cay
+        min_select: 0
+        max_select: 1
+        options:
+          - { name: Không cay, price_delta: 0 }
+          - { name: Cay vừa, price_delta: 0 }
+          - { name: Cay nhiều, price_delta: 0 }
+      - name: Thêm
+        min_select: 0
+        max_select: 3
+        options:
+          - { name: Thêm trứng, price_delta: 8000 }
+          - { name: Thêm thịt, price_delta: 15000 }
+          - { name: Thêm rau, price_delta: 5000 }
+    areas:
+      - { name: Khu trong nhà, kind: table, prefix: Bàn, count: 6, capacity: 4 }
+      - { name: Khu ngoài trời, kind: table, prefix: Bàn sân, count: 4, capacity: 4 }
+    menu_schedule:
+      name: Giờ trưa ưu đãi
+      label: Ưu đãi trưa
+      starts_at: '11:00'
+      ends_at: '13:30'
+      discount_percent: 10
+
+  cafe_tra_sua:
+    categories:
+      - name: Cà phê
+        products:
+          - { name: Cà phê sữa đá, price: 29000, sku: CF-SUA, stock: 300, bar: true, cup_label: true }
+          - { name: Bạc xỉu đá, price: 32000, sku: BAC-XIU, stock: 300, bar: true, cup_label: true }
+          - { name: Americano đá, price: 35000, sku: AMERI, stock: 300, bar: true, cup_label: true }
+      - name: Trà sữa & Trà trái cây
+        products:
+          - { name: Trà sữa trân châu đường đen, price: 42000, sku: TS-DD, stock: 250, bar: true, cup_label: true }
+          - { name: Trà đào cam sả, price: 45000, sku: TRA-DAO, stock: 250, bar: true, cup_label: true }
+          - { name: Matcha Latte đá, price: 48000, sku: MATCHA, stock: 200, bar: true, cup_label: true }
+      - name: Bánh ngọt
+        products:
+          - { name: Bánh croissant bơ Pháp, price: 35000, sku: BANH-CRO, stock: 80 }
+          - { name: Bánh tiramisu, price: 45000, sku: BANH-TIRA, stock: 60 }
+    modifiers:
+      - name: Mức đường
+        min_select: 1
+        max_select: 1
+        options:
+          - { name: 100% đường, price_delta: 0, default: true }
+          - { name: 70% đường, price_delta: 0 }
+          - { name: 50% đường, price_delta: 0 }
+          - { name: Không đường, price_delta: 0 }
+      - name: Mức đá
+        min_select: 1
+        max_select: 1
+        options:
+          - { name: Đá vừa, price_delta: 0, default: true }
+          - { name: Ít đá, price_delta: 0 }
+          - { name: Không đá, price_delta: 0 }
+      - name: Topping
+        min_select: 0
+        max_select: 3
+        options:
+          - { name: Trân châu đen, price_delta: 8000 }
+          - { name: Kem cheese, price_delta: 12000 }
+          - { name: Thạch đào, price_delta: 8000 }
+    menu_schedule:
+      name: Giờ vàng buổi chiều
+      label: Happy hour
+      starts_at: '14:00'
+      ends_at: '16:30'
+      discount_percent: 15
+
+  karaoke_bida:
+    categories:
+      - name: Đồ uống
+        products:
+          - { name: Bia Tiger lon 330ml, price: 32000, sku: BIA-TIGER, stock: 300, bar: true }
+          - { name: Bia Heineken chai, price: 38000, sku: BIA-KEN, stock: 300, bar: true }
+          - { name: Nước suối đóng chai, price: 15000, sku: SUOI, stock: 300, bar: true }
+          - { name: Nước tăng lực Redbull, price: 28000, sku: REDBULL, stock: 200, bar: true }
+      - name: Đồ nhắm & Trái cây
+        products:
+          - { name: Đĩa trái cây tổng hợp lớn, price: 180000, sku: TRAI-CAY, stock: 60 }
+          - { name: Khô bò xé cay, price: 95000, sku: KHO-BO, stock: 80 }
+          - { name: Khoai tây chiên lắc phô mai, price: 65000, sku: KTC-PM, stock: 100 }
+      - name: Dịch vụ giờ chơi
+        products:
+          - { name: Giờ chơi Bi-a / Karaoke, price: 80000, sku: GIO-CHOI, stock: 999, service: true }
+    areas:
+      - { name: Khu Bi-a, kind: billiard, prefix: Bàn Bi-a, count: 4, capacity: 4 }
+      - { name: Khu Phòng Karaoke, kind: room, prefix: Phòng VIP, count: 4, capacity: 10 }
+    rate_plan:
+      name: Bảng giá giờ Bi-a chuẩn
+      resource_type_code: billiard
+      weekday_price: 70000
+      weekend_price: 90000
+      holiday_price: 100000
+      block_minutes: 15
+      grace_minutes: 5
+      minimum_minutes: 30
+
+  bar_pub_club:
+    categories:
+      - name: Bia & Cocktail
+        products:
+          - { name: Bia thủ công IPA ly 400ml, price: 85000, sku: CRAFT-IPA, stock: 200, bar: true }
+          - { name: Cocktail Mojito cổ điển, price: 145000, sku: MOJITO, stock: 150, bar: true }
+          - { name: Cocktail Old Fashioned, price: 165000, sku: OLD-FASH, stock: 150, bar: true }
+          - { name: Bia Corona kèm chanh, price: 75000, sku: CORONA, stock: 200, bar: true }
+      - name: Rượu chai
+        products:
+          - { name: Whisky Single Malt 700ml, price: 2400000, sku: WHISKY-SM, stock: 20, bar: true }
+          - { name: Vang đỏ Chile 750ml, price: 690000, sku: VANG-DO, stock: 30, bar: true }
+      - name: Đồ ăn nhẹ
+        products:
+          - { name: Cánh gà chiên sốt BBQ, price: 135000, sku: CANH-GA, stock: 100 }
+          - { name: Xúc xích Đức nướng đĩa, price: 155000, sku: XUC-XICH, stock: 100 }
+    areas:
+      - { name: Sảnh chính & Quầy Bar, kind: table, prefix: Bàn Bar, count: 6, capacity: 4 }
+      - { name: Khu VIP Lounge, kind: vip, prefix: VIP, count: 3, capacity: 8 }
+    menu_schedule:
+      name: Giờ vàng Bar
+      label: Happy hour
+      starts_at: '17:00'
+      ends_at: '20:00'
+      discount_percent: 20
+
+  cang_tin_tram_dung:
+    categories:
+      - name: Suất ăn & Cơm phần
+        products:
+          - { name: Cơm phần sườn nướng, price: 35000, sku: COM-SUON, stock: 300 }
+          - { name: Cơm phần cá kho tộ, price: 35000, sku: COM-CA, stock: 300 }
+          - { name: Cơm phần gà chiên nước mắm, price: 38000, sku: COM-GA, stock: 300 }
+          - { name: Phở bò nóng, price: 45000, sku: PHO-CT, stock: 200 }
+      - name: Đồ uống & Giải khát
+        products:
+          - { name: Trà đá ly lớn, price: 5000, sku: TRA-DA-CT, stock: 500, bar: true }
+          - { name: Cà phê đen đá, price: 18000, sku: CF-DEN-CT, stock: 300, bar: true }
+          - { name: Nước suối 500ml, price: 10000, sku: SUOI-CT, stock: 300, bar: true }
+      - name: Đồ ăn nhanh & Đặc sản
+        products:
+          - { name: Bánh mì thịt nguội, price: 22000, sku: BM-TN, stock: 150 }
+          - { name: Hộp bánh pía đặc sản, price: 75000, sku: BANH-PIA, stock: 80 }
+
+  nha_hang:
+    categories:
+      - name: Khai vị
+        products:
+          - { name: Gỏi cuốn tôm thịt (4 cuốn), price: 55000, sku: GOI-CUON, stock: 150 }
+          - { name: Chả giò hải sản, price: 65000, sku: CHA-GIO, stock: 150 }
+          - { name: Nộm bò khô đu đủ, price: 75000, sku: NOM-BO, stock: 120 }
+      - name: Món chính & Lẩu
+        products:
+          - { name: Bò lúc lắc khoai tây, price: 145000, sku: BO-LUC-LAC, stock: 100 }
+          - { name: Gà nướng mật ong nguyên con, price: 240000, sku: GA-NUONG, stock: 60 }
+          - { name: Cá diêu hồng hấp xì dầu, price: 185000, sku: CA-HAP, stock: 60 }
+          - { name: Lẩu thái hải sản (nồi 4 người), price: 290000, sku: LAU-THAI, stock: 50 }
+      - name: Đồ uống
+        products:
+          - { name: Nước cam ép tươi, price: 38000, sku: NUOC-CAM, stock: 200, bar: true }
+          - { name: Bia Sài Gòn Special, price: 28000, sku: BIA-SG, stock: 300, bar: true }
+          - { name: Nước dừa xiêm tươi, price: 35000, sku: DUA-XIEM, stock: 150, bar: true }
+    modifiers:
+      - name: Độ cay
+        min_select: 0
+        max_select: 1
+        options:
+          - { name: Không cay, price_delta: 0 }
+          - { name: Cay vừa, price_delta: 0 }
+          - { name: Cay nhiều, price_delta: 0 }
+      - name: Đá
+        min_select: 1
+        max_select: 1
+        options:
+          - { name: Nhiều đá, price_delta: 0, default: true }
+          - { name: Ít đá, price_delta: 0 }
+          - { name: Không đá, price_delta: 0 }
+    areas:
+      - { name: Tầng 1, kind: table, prefix: Bàn, count: 6, capacity: 4 }
+      - { name: Sân vườn, kind: table, prefix: Bàn sân vườn, count: 4, capacity: 6 }
+    menu_schedule:
+      name: Giờ vàng
+      label: Happy hour
+      starts_at: '14:00'
+      ends_at: '16:30'
+      discount_percent: 15

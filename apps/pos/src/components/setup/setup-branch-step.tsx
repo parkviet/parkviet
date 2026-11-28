@@ -1,10 +1,10 @@
 import { posFailureKey } from '@shared/request-failure'
 import type { SetupAction, SetupProblem, SetupState } from '@shared/setup-wizard'
-import { TimezoneCombobox } from '@spree/dashboard-core'
 import { Button, Input, Label } from '@spree/dashboard-ui'
 import type { Dispatch } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { LocationOption } from '../../hooks/use-topology'
+import { PosTimezoneCombobox } from '../pos-timezone-combobox'
 import { ModelCheck, ModelSelect } from './model-ui'
 
 export function SetupBranchStep({
@@ -52,7 +52,7 @@ export function SetupBranchStep({
       </div>
       <div className="space-y-2">
         <Label htmlFor="setup-timezone">{t('timezone')}</Label>
-        <TimezoneCombobox
+        <PosTimezoneCombobox
           id="setup-timezone"
           value={state.branch.timezone}
           invalid={problems.includes('timezone')}
@@ -112,6 +112,13 @@ export function SetupBranchStep({
         description={t('setup.grantSelfHint')}
       >
         {t('setup.grantSelf')}
+      </ModelCheck>
+      <ModelCheck
+        checked={state.seedSampleData}
+        onChange={(value) => dispatch({ type: 'seed-sample-data', value })}
+        description={t('setup.seedSampleDataHint')}
+      >
+        {t('setup.seedSampleData')}
       </ModelCheck>
     </div>
   )

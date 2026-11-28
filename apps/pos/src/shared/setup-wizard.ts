@@ -110,6 +110,7 @@ export type SetupState = {
   };
   registerName: string;
   grantSelf: boolean;
+  seedSampleData: boolean;
   defaults: SetupDefaults;
   features: PosFeature[];
   // Profile modules the owner turned off on the preview. Absent means on.
@@ -146,6 +147,7 @@ export function initialSetup(timezone?: string | null): SetupState {
     },
     registerName: DEFAULT_REGISTER_NAME,
     grantSelf: true,
+    seedSampleData: false,
     defaults: { ...BLANK_DEFAULTS },
     features: [],
     disabledModules: [],
@@ -249,6 +251,7 @@ export type SetupAction =
   | { type: 'stock-location'; value: string }
   | { type: 'register-name'; value: string }
   | { type: 'grant-self'; value: boolean }
+  | { type: 'seed-sample-data'; value: boolean }
   | { type: 'default'; field: keyof SetupDefaults; value: string }
   | { type: 'feature'; feature: PosFeature; value: boolean }
   | { type: 'module'; key: string; value: boolean }
@@ -398,6 +401,8 @@ export function setupReducer(state: SetupState, action: SetupAction): SetupState
       return { ...state, registerName: action.value };
     case 'grant-self':
       return { ...state, grantSelf: action.value };
+    case 'seed-sample-data':
+      return { ...state, seedSampleData: action.value };
     case 'default':
       return { ...state, defaults: { ...state.defaults, [action.field]: action.value } };
     case 'feature':
@@ -529,6 +534,7 @@ export type OnboardingPayload = {
   branch: Record<string, string | number | null>;
   register?: { name: string };
   grant_self: boolean;
+  seed_sample_data?: boolean;
   features: PosFeature[];
   // Profile modules the owner turned off. Omitted when every suggestion stays on.
   disabled_modules?: string[];
@@ -568,6 +574,7 @@ export function onboardingPayload(state: SetupState, profile: BusinessProfile): 
     branch,
     ...(registerName ? { register: { name: registerName } } : {}),
     grant_self: state.grantSelf,
+    ...(state.seedSampleData ? { seed_sample_data: true } : {}),
     // Only what the owner ticked, and only among what the industry recommends.
     features: state.features.filter((feature) => recommended.includes(feature)),
     ...(disabledModules.length ? { disabled_modules: disabledModules } : {}),

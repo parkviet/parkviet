@@ -31,10 +31,12 @@ module Spree
                            variance_threshold display_freshness_ttl_seconds lot_selection adjustment_approval_threshold].freeze
 
         def self.call(store:, actor:, key:, profile_key:, branch:, profile_keys: nil, interests: [], register: nil,
-                      grant_self: false, features: [], disabled_modules: nil, fnb_setup: nil, answers: nil)
+                      grant_self: false, features: [], disabled_modules: nil, fnb_setup: nil, answers: nil,
+                      seed_sample_data: false)
           branch_params = slice(branch, BRANCH_FIELDS)
           register_params = register.nil? ? nil : slice(register, %w[name code])
           keys = BusinessProfiles.keys_for(profile_key: profile_key, profile_keys: profile_keys) || [profile_key.to_s]
+          seed_sample = ActiveModel::Type::Boolean.new.cast(seed_sample_data) ? true : false
           payload = {
             'command' => 'onboarding.setup', 'profile_key' => keys.first.to_s,
             'interests' => strings(interests), 'branch' => branch_params, 'register' => register_params,
@@ -44,6 +46,7 @@ module Spree
           payload['disabled_modules'] = strings(disabled_modules) unless disabled_modules.nil?
           payload['fnb_setup'] = fnb_params(fnb_setup) unless fnb_setup.nil?
           payload['answers'] = answer_params(answers) unless answers.nil?
+          payload['seed_sample_data'] = true if seed_sample
           authorize = -> { raise CanCan::AccessDenied unless AccessPolicy.new(store: store, staff: actor).permission?(PERMISSION) }
           CommandExecutor.call(store: store, actor: actor, key: key, payload: payload, authorize: authorize) do
             # Two people setting up at once: the second waits, then sees the first.
@@ -78,9 +81,12 @@ module Spree
             end
             fnb_result = fnb && fnb_setup!(store, actor, key, created, fnb)
             table_result = tables ? table_service!(store, actor, created, profile, modules) : nil
+            sample_result = if payload['seed_sample_data']
+                              SampleData.call(store: store, branch: created, actor: actor, profile_key: chosen.first, register: drawer)
+                            end
             { store_profile: store_profile.reload.to_pos, branch: created.to_pos, register: drawer&.to_pos, membership: membership&.to_pos,
               features: FeaturePolicy.for_branch(store, created), modules: ModulePolicy.for_branch(created), fnb_setup: fnb_result,
-              table_service: table_result }
+              table_service: table_result, sample_data: sample_result }
           end
         end
 

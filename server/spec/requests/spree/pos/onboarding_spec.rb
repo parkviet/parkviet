@@ -372,4 +372,63 @@ RSpec.describe 'POS onboarding', type: :request, pos_modules: :default, pos_feat
       expect(Spree::Pos::Branch.for_store(store)).to be_empty
     end
   end
+
+  describe 'sample data seeding' do
+    it 'covers every profile in business_profiles.yml' do
+      keys = Spree::Pos::BusinessProfiles.all.map(&:key)
+      expect(Spree::Pos::Onboarding::SampleData.catalog.keys).to include(*keys)
+    end
+
+    it 'seeds categories, products, customers and completed orders for a retail profile' do
+      owner = staff_with(%w[write_pos_topology])
+      data = setup!(owner, body(seed_sample_data: true))['data']
+      expect(response).to have_http_status(:created), response.body
+
+      branch = Spree::Pos::Branch.find_by_prefix_id!(data.dig('branch', 'id'))
+      expect(data['sample_data']).to include(
+        'profile_key' => 'nha_thuoc',
+        'categories' => 3,
+        'products' => 8,
+        'orders' => 3,
+        'customers' => 2,
+        'areas' => 0,
+        'resources' => 0
+      )
+      expect(Spree::Category.where(store_id: store.id).pluck(:name)).to include('Giảm đau & Hạ sốt', 'Vitamin & Khoáng chất', 'Vật tư y tế')
+      expect(Spree::Pos::BranchProduct.where(branch: branch).count).to eq(8)
+      expect(Spree::Pos::Workspace.where(branch: branch, operational_status: 'completed').count).to eq(3)
+      expect(Spree::Order.where(store: store, status: 'placed').count).to eq(3)
+      expect(Spree::Pos::Area.where(branch: branch)).to be_empty
+    end
+
+    it 'seeds floor plan, modifiers, happy hour and orders using the primary profile when multiple are chosen' do
+      owner = staff_with(%w[write_pos_topology])
+      payload = body(
+        profile_key: 'nha_hang',
+        profile_keys: %w[nha_hang thoi_trang],
+        interests: [],
+        features: %w[vietqr],
+        branch: { name: 'Nhà hàng Q1', code: 'nh1', timezone: 'Asia/Ho_Chi_Minh', stock_location_id: location.prefixed_id },
+        seed_sample_data: true
+      )
+      data = setup!(owner, payload)['data']
+      expect(response).to have_http_status(:created), response.body
+
+      branch = Spree::Pos::Branch.find_by_prefix_id!(data.dig('branch', 'id'))
+      expect(data['sample_data']).to include(
+        'profile_key' => 'nha_hang',
+        'categories' => 3,
+        'products' => 10,
+        'orders' => 3,
+        'areas' => 2,
+        'resources' => 10,
+        'modifier_groups' => 2,
+        'menu_schedules' => 1
+      )
+      expect(Spree::Pos::Area.where(branch: branch).pluck(:name)).to contain_exactly('Tầng 1', 'Sân vườn')
+      expect(Spree::Pos::Resource.where(branch: branch, kind: 'table').count).to eq(10)
+      expect(Spree::Pos::MenuSchedule.where(branch: branch).count).to eq(1)
+      expect(Spree::Pos::Workspace.where(branch: branch, operational_status: 'completed', service_mode: 'dine_in').count).to eq(2)
+    end
+  end
 end

@@ -416,6 +416,12 @@ function SetupSummary({
         ) : null}
         <dt>{t('setup.summaryGrant')}</dt>
         <dd>{t(state.grantSelf ? 'setup.summaryGrantYes' : 'setup.summaryGrantNo')}</dd>
+        <dt>{t('setup.summarySampleData')}</dt>
+        <dd>
+          {state.seedSampleData
+            ? t('setup.summarySampleDataYes', { profile: profileName })
+            : t('setup.summarySampleDataNo')}
+        </dd>
       </dl>
     </section>
   )
