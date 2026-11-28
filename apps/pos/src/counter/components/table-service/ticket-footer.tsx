@@ -84,18 +84,19 @@ export function TicketFooter({
   );
   const charge = activeTable.serviceCharge;
   // What is added on top of the dishes, said by its rate.
+  const hasAdditionalTax = Number(active.totals?.additional_tax_total ?? 0) > 0;
+  const additionalTaxes = hasAdditionalTax ? (active.totals?.taxes ?? []) : [];
   const extras = [
     ...(charge?.applies && !charge.waived && charge.rate
       ? [t('ticketServiceCharge', { rate: charge.rate.replace(/\.0+$/, '') })]
       : []),
-    ...(active.totals?.taxes ?? []).map((tax) => `${tax.label} ${rateLabel(tax.rate)}`),
+    ...additionalTaxes.map((tax) => `${tax.label} ${rateLabel(tax.rate)}`),
   ];
   // While the clock counts the total adds its quote, said as an estimate; with
   // a service charge or tax on top it also says those are not on the time yet.
   const clock = clockAmount !== null && Number.isFinite(Number(clockAmount)) ? clockAmount : null;
   const chargedOnTop =
-    Boolean(charge?.applies && !charge.waived && charge.rate) ||
-    (active.totals?.taxes ?? []).length > 0;
+    Boolean(charge?.applies && !charge.waived && charge.rate) || additionalTaxes.length > 0;
   const allocated = active.financial?.allocated ?? '0';
   const hasPaid = Number(allocated) > 0;
   const remaining =
@@ -168,6 +169,20 @@ export function TicketFooter({
                     value: formatMoney(active.totals.item_total, currency),
                   },
                   { label: t('discount'), value: formatMoney(String(discount), currency) },
+                  ...(charge?.applies && !charge.waived
+                    ? [
+                        {
+                          label: `${t('tableServiceCharge')}${
+                            charge.rate ? ` (${charge.rate.replace(/\.0+$/, '')}%)` : ''
+                          }`,
+                          value: formatMoney(charge.amount, currency),
+                        },
+                      ]
+                    : []),
+                  ...additionalTaxes.map((tax) => ({
+                    label: `${tax.label} (${rateLabel(tax.rate)})`,
+                    value: formatMoney(tax.amount, currency),
+                  })),
                 ]
               : []),
             ...(clock

@@ -15,6 +15,7 @@ import {
 } from '../lib/catalog-quantities';
 import { commandQueue } from '../lib/command-queue';
 import type { PosLineItem, PosWorkspace } from '../lib/pos-context';
+import { autoPrintEnabled } from '../lib/receipt-preferences';
 import { posFailureKey } from '../lib/request-failure';
 import { voidReasons } from '../lib/table-kitchen';
 import { canServeTables, isTab, isTableOrder, tableOrderName, tableOrderOf } from '../lib/tables';
@@ -44,6 +45,7 @@ import { PickupQueue } from './pickup-queue';
 import { PlatformOrderTray } from './platform-order-tray';
 import { PosIcon } from './pos-icon';
 import { PrebillDialog } from './prebill-dialog';
+import { ReceiptPrintDialog } from './receipt-print-dialog';
 import { ReservationDepositNote } from './reservation-deposit-note';
 import { SellingMealScan } from './scan-input';
 import { SegmentEditDialog } from './segment-edit-dialog';
@@ -211,6 +213,7 @@ export function WorkspaceTabsView({
   // The order whose payment is open, when the layout opens it on demand (in
   // a dialog or in place of the order).
   const [payingFor, setPayingFor] = useState<string | null>(null);
+  const [printing, setPrinting] = useState<string | null>(null);
   // The order's editor a chip of the compact foot opened.
   const [extra, setExtra] = useState<TicketMorePanel | null>(null);
   const sheetPay = control.layout.pay === 'popup' || control.layout.pay === 'slide';
@@ -352,6 +355,9 @@ export function WorkspaceTabsView({
           </div>
         </div>,
       )}
+      {printing ? (
+        <ReceiptPrintDialog sourceId={printing} autoPrint onClose={() => setPrinting(null)} />
+      ) : null}
       {extra && active ? (
         <TicketMoreMenu
           selling={selling}
@@ -854,6 +860,31 @@ export function WorkspaceTabsView({
                                 active.totals.currency,
                               ),
                             },
+                            ...(activeTable.serviceCharge?.applies &&
+                            !activeTable.serviceCharge.waived
+                              ? [
+                                  {
+                                    label: `${t('tableServiceCharge')}${
+                                      activeTable.serviceCharge.rate
+                                        ? ` (${activeTable.serviceCharge.rate.replace(/\.0+$/, '')}%)`
+                                        : ''
+                                    }`,
+                                    value: formatMoney(
+                                      activeTable.serviceCharge.amount,
+                                      active.totals.currency,
+                                    ),
+                                  },
+                                ]
+                              : []),
+                            ...(Number(active.totals.additional_tax_total) > 0
+                              ? (active.totals.taxes ?? []).map((tax) => ({
+                                  label: `${tax.label} (${rateLabel(tax.rate)})`,
+                                  value: formatMoney(
+                                    tax.amount,
+                                    active.totals?.currency ?? 'VND',
+                                  ),
+                                }))
+                              : []),
                           ]
                         : []
                     }
@@ -1086,16 +1117,18 @@ export function WorkspaceTabsView({
                               )
                             }
                           />
-                          {(active.totals.taxes ?? []).map((tax) => (
-                            <div className="checkout-line" key={`${tax.rate}:${tax.label}`}>
-                              <span>
-                                {tax.label} ({rateLabel(tax.rate)})
-                              </span>
-                              <strong>
-                                {formatMoney(tax.amount, active.totals?.currency ?? 'VND')}
-                              </strong>
-                            </div>
-                          ))}
+                          {Number(active.totals.additional_tax_total) > 0
+                            ? (active.totals.taxes ?? []).map((tax) => (
+                                <div className="checkout-line" key={`${tax.rate}:${tax.label}`}>
+                                  <span>
+                                    {tax.label} ({rateLabel(tax.rate)})
+                                  </span>
+                                  <strong>
+                                    {formatMoney(tax.amount, active.totals?.currency ?? 'VND')}
+                                  </strong>
+                                </div>
+                              ))
+                            : null}
                           <div className="checkout-line checkout-total">
                             <span>{t('orderTotal')}</span>
                             <strong>
@@ -1158,7 +1191,19 @@ export function WorkspaceTabsView({
                         command={(action) => command(active, action)}
                       />
                     ) : null}
-                    <PaymentPanel {...activePaymentProps(selling, active)} />
+                    <PaymentPanel
+                      {...activePaymentProps(selling, active)}
+                      onSettled={(workspace) => {
+                        setPayingFor(null);
+                        if (
+                          autoPrintEnabled(
+                            normalizeSalesSettings(data?.sales_settings).auto_print_receipt,
+                          )
+                        )
+                          setPrinting(workspace.id);
+                        if (canCreate) void createDraft({ select: sheetPay });
+                      }}
+                    />
                     <DisplayPinControl
                       shiftId={data?.shift?.id ?? null}
                       ownsShift={Boolean(data?.shift && data.shift.owner_id === data.staff.id)}

@@ -569,6 +569,7 @@ kbd { padding: var(--pos-s1); border: 1px solid var(--pos-border); border-radius
 .basket-table th:nth-child(7) { width: 18%; }
 .basket-table :is(th, td):nth-child(1) { text-align: center; }
 .basket-table td.basket-index { color: var(--pos-muted); }
+.basket-table .basket-sku-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
 .basket-table :is(th, td):is(:nth-child(5), :nth-child(6), :nth-child(7)) { text-align: right; }
 .basket-table .basket-line-total { display: flex; flex-direction: row; align-items: center; justify-content: flex-end; }
 .pos-layout .item-discount-editor { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--pos-s3); margin: 0; min-width: 0; }

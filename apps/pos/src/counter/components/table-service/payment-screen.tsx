@@ -297,14 +297,16 @@ function PayBill({ selling, active, controls, onOrder }: Props & { onOrder: () =
               )
             }
           />
-          {(totals.taxes ?? []).map((tax) => (
-            <div className="checkout-line" key={`${tax.rate}:${tax.label}`}>
-              <span>
-                {tax.label} ({rateLabel(tax.rate)})
-              </span>
-              <span>{formatMoney(tax.amount, currency)}</span>
-            </div>
-          ))}
+          {Number(totals.additional_tax_total) > 0
+            ? (totals.taxes ?? []).map((tax) => (
+                <div className="checkout-line" key={`${tax.rate}:${tax.label}`}>
+                  <span>
+                    {tax.label} ({rateLabel(tax.rate)})
+                  </span>
+                  <span>{formatMoney(tax.amount, currency)}</span>
+                </div>
+              ))
+            : null}
           <div className="checkout-line pay-bill-total">
             <span>{t('payTotal')}</span>
             <strong>{formatMoney(totals.total, currency)}</strong>

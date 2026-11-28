@@ -214,7 +214,11 @@ export function OrderLines({
               return (
                 <tr key={line.id}>
                   <td className="basket-index">{index + 1}</td>
-                  <td className="basket-sku">{line.sku || '—'}</td>
+                  <td className="basket-sku">
+                    <span className="basket-sku-text" title={line.sku || undefined}>
+                      {line.sku || '—'}
+                    </span>
+                  </td>
                   <td>
                     <div className="basket-line-name">
                       <strong>{line.name}</strong>
