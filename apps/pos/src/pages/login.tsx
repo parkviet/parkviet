@@ -20,8 +20,17 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useRouter, useSearch } from '@tanstack/react-router'
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { markSessionAuthenticated } from '../api-client'
 import posAppIcon from '../assets/brand/parkviet-pos-app-icon.svg'
 import { safeRedirect } from '../lib/safe-redirect'
+
+interface PendingGoogleAuth {
+  mode: 'link' | 'register'
+  email: string
+  name?: string | null
+  avatar_url?: string | null
+  redirect?: string | null
+}
 
 function usePublicRegistrationEnabled() {
   return useQuery({
@@ -40,6 +49,135 @@ function usePublicRegistrationEnabled() {
     staleTime: 5 * 60 * 1000,
     retry: false,
   })
+}
+
+function useGoogleAuthEnabled() {
+  return useQuery({
+    queryKey: ['pos', 'google-auth-enabled'],
+    queryFn: async () => {
+      try {
+        const res = await adminClient.request<{ data?: { enabled?: boolean } }>(
+          'GET',
+          '/auth/google',
+        )
+        return Boolean(res?.data?.enabled)
+      } catch {
+        return false
+      }
+    },
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  })
+}
+
+function usePendingGoogleAuth(enabled: boolean) {
+  return useQuery({
+    queryKey: ['pos', 'google-auth-pending'],
+    enabled,
+    queryFn: async () => {
+      const res = await adminClient.request<{ data?: PendingGoogleAuth }>(
+        'GET',
+        '/auth/google/pending',
+      )
+      return res?.data ?? null
+    },
+    staleTime: 0,
+    retry: false,
+  })
+}
+
+function apiErrorCode(err: unknown): string | undefined {
+  if (typeof err !== 'object' || err === null) return undefined
+  if ('code' in err && typeof err.code === 'string') return err.code
+  if (
+    'error' in err &&
+    typeof err.error === 'object' &&
+    err.error !== null &&
+    'code' in err.error
+  ) {
+    const nested = (err.error as { code?: unknown }).code
+    if (typeof nested === 'string') return nested
+  }
+  return undefined
+}
+
+function googleErrorMessage(code: string | undefined, t: (key: string) => string): string {
+  const known = new Set([
+    'access_denied',
+    'account_not_found',
+    'account_deactivated',
+    'already_linked',
+    'email_not_verified',
+    'invalid_state',
+    'google_disabled',
+    'rate_limit_exceeded',
+  ])
+  if (code && known.has(code)) return t(`posDashboard.googleError_${code}`)
+  return t('posDashboard.googleError_default')
+}
+
+function buildGoogleStartUrl(redirect?: string): string {
+  const params = new URLSearchParams()
+  if (redirect && redirect !== '/') params.set('redirect', redirect)
+  const query = params.toString()
+  return query ? `/api/v3/admin/auth/google/start?${query}` : '/api/v3/admin/auth/google/start'
+}
+
+function fullAppUrl(path: string): string {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
+  const normalized = path.startsWith('/') ? path : `/${path}`
+  return `${base}${normalized}` || '/'
+}
+
+function GoogleIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0">
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+      />
+    </svg>
+  )
+}
+
+function OrDivider({ label }: { label: string }) {
+  return (
+    <div className="relative flex items-center py-1">
+      <div className="flex-grow border-t border-border" />
+      <span className="mx-3 shrink-0 text-xs uppercase tracking-wider text-muted-foreground">
+        {label}
+      </span>
+      <div className="flex-grow border-t border-border" />
+    </div>
+  )
+}
+
+function GoogleAccountBadge({ email, name }: { email: string; name?: string | null }) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/40 px-3.5 py-3">
+      <GoogleIcon />
+      <div className="min-w-0 flex-1">
+        {name && <p className="truncate text-sm font-medium">{name}</p>}
+        <p className="truncate text-xs text-muted-foreground">{email}</p>
+      </div>
+      <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+        {t('posDashboard.googleVerifiedEmail')}
+      </span>
+    </div>
+  )
 }
 
 // What an administrator does in this app, shown beside the sign-in form.
@@ -213,17 +351,146 @@ function TermsConsentCheckbox({
   )
 }
 
+function GoogleLinkPanel({ target, onCancel }: { target: string; onCancel: () => void }) {
+  const { t } = useTranslation()
+  const pendingQuery = usePendingGoogleAuth(true)
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+
+  async function handleCancel() {
+    try {
+      await adminClient.request('DELETE', '/auth/google/pending')
+    } catch {
+      // Ignore cleanup errors.
+    }
+    onCancel()
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const password = String(new FormData(event.currentTarget).get('password') ?? '')
+    setError(null)
+    setSubmitting(true)
+    try {
+      const res = await adminClient.request<{ redirect?: string | null }>(
+        'POST',
+        '/auth/google/link',
+        { body: { password } },
+      )
+      markSessionAuthenticated()
+      const dest = safeRedirect(res?.redirect) ?? target
+      window.location.assign(fullAppUrl(dest))
+    } catch (err) {
+      const code = apiErrorCode(err)
+      if (code === 'invalid_password') {
+        setError(t('posDashboard.googleLinkWrongPassword'))
+      } else if (code === 'pending_expired') {
+        setError(t('posDashboard.googleLinkExpired'))
+      } else {
+        setError(googleErrorMessage(code, t))
+      }
+      setSubmitting(false)
+    }
+  }
+
+  if (pendingQuery.isLoading) {
+    return (
+      <div className="flex justify-center py-8 text-muted-foreground">
+        <Loader2Icon className="size-5 animate-spin" />
+      </div>
+    )
+  }
+
+  const pending = pendingQuery.data
+  if (pending?.mode !== 'link') {
+    return (
+      <div className="space-y-5">
+        <div className="space-y-2">
+          <h2 className="text-2xl font-semibold tracking-tight">
+            {t('posDashboard.googleLinkTitle')}
+          </h2>
+        </div>
+        <Notice tone="error">{t('posDashboard.googleLinkExpired')}</Notice>
+        <Button type="button" variant="outline" className="h-11 w-full" onClick={onCancel}>
+          {t('posDashboard.backToLogin')}
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="space-y-2">
+        <h2 className="text-2xl font-semibold tracking-tight">
+          {t('posDashboard.googleLinkTitle')}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t('posDashboard.googleLinkIntro')}</p>
+      </div>
+      <GoogleAccountBadge email={pending.email} name={pending.name} />
+      <form className="space-y-5" onSubmit={submit}>
+        <div className="space-y-2">
+          <Label htmlFor="google-link-password">{t('posDashboard.password')}</Label>
+          <div className="relative">
+            <FieldIcon>
+              <LockIcon />
+            </FieldIcon>
+            <Input
+              id="google-link-password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              className="h-11 px-9"
+              required
+              autoFocus
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              aria-label={t(
+                showPassword ? 'posDashboard.hidePassword' : 'posDashboard.showPassword',
+              )}
+              aria-pressed={showPassword}
+              className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
+            </button>
+          </div>
+        </div>
+        {error && <Notice tone="error">{error}</Notice>}
+        <div className="space-y-2.5">
+          <Button type="submit" className="h-11 w-full text-base" disabled={submitting}>
+            {submitting && <Loader2Icon className="size-4 animate-spin" />}
+            {t('posDashboard.googleLinkSubmit')}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 w-full"
+            onClick={handleCancel}
+            disabled={submitting}
+          >
+            {t('posDashboard.googleLinkCancel')}
+          </Button>
+        </div>
+      </form>
+    </div>
+  )
+}
+
 export function LoginPage() {
   const { t } = useTranslation()
   const auth = useAuth()
   const router = useRouter()
+  const search = useSearch({ from: '/login' })
   // Validated again here: the route already sanitizes it, but this is the
   // last step before the target becomes a navigation.
-  const target = safeRedirect(useSearch({ from: '/login' }).redirect) ?? '/'
+  const target = safeRedirect(search.redirect) ?? '/'
   const [error, setError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
   const [acceptedTerms, setAcceptedTerms] = useState(true)
   const registration = usePublicRegistrationEnabled()
+  const googleAuth = useGoogleAuthEnabled()
   // One path for both cases: an already signed-in visit and a fresh sign-in.
   // `href` keeps the remembered search string intact.
   useEffect(() => {
@@ -243,14 +510,55 @@ export function LoginPage() {
       setError(t('posDashboard.loginFailed'))
     }
   }
+  function handleGoogleSignIn() {
+    if (!acceptedTerms) {
+      setError(t('posDashboard.termsRequired'))
+      return
+    }
+    setError(null)
+    window.location.assign(buildGoogleStartUrl(target))
+  }
   if (auth.isAuthenticated) return null
+  if (search.google_action === 'link') {
+    return (
+      <AuthShell>
+        <GoogleLinkPanel
+          target={target}
+          onCancel={() => {
+            void router.navigate({
+              to: '/login',
+              search: { redirect: search.redirect },
+              replace: true,
+            })
+          }}
+        />
+      </AuthShell>
+    )
+  }
   const busy = auth.isLoading || auth.isInitializing
+  const displayedError =
+    error ?? (search.google_error ? googleErrorMessage(search.google_error, t) : null)
   return (
     <AuthShell>
       <div className="space-y-2">
         <h2 className="text-2xl font-semibold tracking-tight">{t('posDashboard.welcomeBack')}</h2>
         <p className="text-sm text-muted-foreground">{t('posDashboard.signInHint')}</p>
       </div>
+      {googleAuth.data && (
+        <div className="space-y-4">
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 w-full gap-2.5 text-base font-medium"
+            onClick={handleGoogleSignIn}
+            disabled={busy}
+          >
+            <GoogleIcon />
+            {t('posDashboard.continueWithGoogle')}
+          </Button>
+          <OrDivider label={t('posDashboard.orContinueWith')} />
+        </div>
+      )}
       <form className="space-y-5" onSubmit={submit}>
         <div className="space-y-2">
           <Label htmlFor="email">{t('posDashboard.email')}</Label>
@@ -313,7 +621,7 @@ export function LoginPage() {
             if (next) setError(null)
           }}
         />
-        {error && <Notice tone="error">{error}</Notice>}
+        {displayedError && <Notice tone="error">{displayedError}</Notice>}
         <Button type="submit" className="h-11 w-full text-base" disabled={busy}>
           {busy && <Loader2Icon className="size-4 animate-spin" />}
           {t('posDashboard.signIn')}
@@ -335,21 +643,165 @@ export function LoginPage() {
 }
 
 function registrationErrorMessage(err: unknown, t: (key: string) => string): string {
-  const code =
-    typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string'
-      ? err.code
-      : undefined
+  const code = apiErrorCode(err)
   if (code === 'email_taken') return t('posDashboard.registerEmailTaken')
   if (code === 'registration_disabled') return t('posDashboard.registerDisabled')
-  if (code === 'registration_rate_limited') return t('posDashboard.registerRateLimited')
+  if (code === 'registration_rate_limited' || code === 'rate_limit_exceeded')
+    return t('posDashboard.registerRateLimited')
+  if (code === 'pending_expired') return t('posDashboard.googleLinkExpired')
   return t('posDashboard.registerFailed')
+}
+
+function GoogleRegisterPanel({ onCancel }: { onCancel: () => void }) {
+  const { t } = useTranslation()
+  const pendingQuery = usePendingGoogleAuth(true)
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
+
+  async function handleCancel() {
+    try {
+      await adminClient.request('DELETE', '/auth/google/pending')
+    } catch {
+      // Ignore cleanup errors.
+    }
+    onCancel()
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!acceptedTerms) {
+      setError(t('posDashboard.termsRequired'))
+      return
+    }
+    const form = new FormData(event.currentTarget)
+    const storeName = String(form.get('store_name') ?? '').trim()
+    const fullName = String(form.get('full_name') ?? '').trim()
+    setError(null)
+    setSubmitting(true)
+    try {
+      await adminClient.request('POST', '/auth/google/register', {
+        body: {
+          store_name: storeName,
+          full_name: fullName,
+          country_code: 'VN',
+        },
+      })
+      markSessionAuthenticated()
+      window.location.assign(fullAppUrl('/'))
+    } catch (err) {
+      setError(registrationErrorMessage(err, t))
+      setSubmitting(false)
+    }
+  }
+
+  if (pendingQuery.isLoading) {
+    return (
+      <div className="flex justify-center py-8 text-muted-foreground">
+        <Loader2Icon className="size-5 animate-spin" />
+      </div>
+    )
+  }
+
+  const pending = pendingQuery.data
+  if (pending?.mode !== 'register') {
+    return (
+      <div className="space-y-5">
+        <div className="space-y-2">
+          <h2 className="text-2xl font-semibold tracking-tight">
+            {t('posDashboard.googleRegisterTitle')}
+          </h2>
+        </div>
+        <Notice tone="error">{t('posDashboard.googleLinkExpired')}</Notice>
+        <Button type="button" variant="outline" className="h-11 w-full" onClick={onCancel}>
+          {t('posDashboard.backToLogin')}
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="space-y-2">
+        <h2 className="text-2xl font-semibold tracking-tight">
+          {t('posDashboard.googleRegisterTitle')}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t('posDashboard.googleRegisterIntro')}</p>
+      </div>
+      <GoogleAccountBadge email={pending.email} name={pending.name} />
+      <form className="space-y-4" onSubmit={submit}>
+        <div className="space-y-2">
+          <Label htmlFor="google_store_name">{t('posDashboard.storeName')}</Label>
+          <div className="relative">
+            <FieldIcon>
+              <Building2Icon />
+            </FieldIcon>
+            <Input
+              id="google_store_name"
+              name="store_name"
+              type="text"
+              autoComplete="organization"
+              placeholder={t('posDashboard.storeNamePlaceholder')}
+              className="h-11 pl-9"
+              maxLength={120}
+              required
+              autoFocus
+            />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="google_full_name">{t('posDashboard.fullName')}</Label>
+          <div className="relative">
+            <FieldIcon>
+              <UsersIcon />
+            </FieldIcon>
+            <Input
+              id="google_full_name"
+              name="full_name"
+              type="text"
+              autoComplete="name"
+              defaultValue={pending.name ?? ''}
+              placeholder={t('posDashboard.fullNamePlaceholder')}
+              className="h-11 pl-9"
+            />
+          </div>
+        </div>
+        <TermsConsentCheckbox
+          id="google-register-terms"
+          checked={acceptedTerms}
+          onChange={(next) => {
+            setAcceptedTerms(next)
+            if (next) setError(null)
+          }}
+        />
+        {error && <Notice tone="error">{error}</Notice>}
+        <div className="space-y-2.5">
+          <Button type="submit" className="h-11 w-full text-base" disabled={submitting}>
+            {submitting && <Loader2Icon className="size-4 animate-spin" />}
+            {t('posDashboard.registerSubmit')}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 w-full"
+            onClick={handleCancel}
+            disabled={submitting}
+          >
+            {t('posDashboard.googleLinkCancel')}
+          </Button>
+        </div>
+      </form>
+    </div>
+  )
 }
 
 export function RegisterPage() {
   const { t } = useTranslation()
   const auth = useAuth()
   const router = useRouter()
+  const search = useSearch({ from: '/register' })
   const registration = usePublicRegistrationEnabled()
+  const googleAuth = useGoogleAuthEnabled()
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -396,6 +848,17 @@ export function RegisterPage() {
   }
 
   if (auth.isAuthenticated) return null
+  if (search.google_action === 'register') {
+    return (
+      <AuthShell>
+        <GoogleRegisterPanel
+          onCancel={() => {
+            void router.navigate({ to: '/register', search: {}, replace: true })
+          }}
+        />
+      </AuthShell>
+    )
+  }
   const busy = pending || auth.isLoading || auth.isInitializing
 
   return (
@@ -420,6 +883,21 @@ export function RegisterPage() {
         </div>
       ) : (
         <>
+          {googleAuth.data && (
+            <div className="space-y-4">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 w-full gap-2.5 text-base font-medium"
+                onClick={() => window.location.assign(buildGoogleStartUrl())}
+                disabled={busy}
+              >
+                <GoogleIcon />
+                {t('posDashboard.registerWithGoogle')}
+              </Button>
+              <OrDivider label={t('posDashboard.orContinueWith')} />
+            </div>
+          )}
           <form className="space-y-4" onSubmit={submit}>
             <div className="space-y-2">
               <Label htmlFor="store_name">{t('posDashboard.storeName')}</Label>

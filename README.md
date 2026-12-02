@@ -273,6 +273,30 @@ docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod \
 docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod up -d web
 ```
 
+### Cấu hình đăng nhập với Google (tùy chọn)
+
+ParkViet POS hỗ trợ đăng nhập bằng tài khoản Google (và liên kết tự động với tài khoản Gmail đã tạo thủ công trước đó). Khi chưa cấu hình các biến môi trường dưới đây, nút **Tiếp tục với Google** sẽ tự động ẩn.
+
+1. Mở [Google Cloud Console](https://console.cloud.google.com/) → **APIs & Services** → **Credentials** → **Create Credentials** → **OAuth client ID** (chọn loại **Web application**; nếu dự án chưa có OAuth consent screen thì cấu hình trước với scope `openid`, `email`, `profile`).
+2. Thêm **Authorized redirect URIs**:
+   - Production: `https://<ten-mien-cua-ban>/api/v3/admin/auth/google/callback` (ví dụ `https://pos.ten-quan.vn/api/v3/admin/auth/google/callback`).
+   - Môi trường Dev: `http://localhost:3000/api/v3/admin/auth/google/callback`.
+3. Khai báo biến môi trường trong `deploy/.env.prod` (production) hoặc `.env` ở thư mục gốc (dev):
+
+```env
+GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-client-secret
+# Tùy chọn: chỉ cần đặt nếu callback URL khác với <POS_PUBLIC_BASE_URL>/api/v3/admin/auth/google/callback
+# GOOGLE_REDIRECT_URI=https://pos.ten-quan.vn/api/v3/admin/auth/google/callback
+```
+
+4. Khởi động lại container `web` (production: `docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod up -d web`; dev: `pnpm spree restart`).
+
+**Cách hoạt động:**
+- **Tài khoản đã liên kết Google:** đăng nhập thẳng vào POS sau khi chọn tài khoản Google.
+- **Tài khoản Gmail đã có sẵn (tạo thủ công bằng email/mật khẩu):** hệ thống chuyển sang màn hình **Liên kết tài khoản Google**, yêu cầu nhập mật khẩu hiện tại 1 lần để xác nhận quyền sở hữu và liên kết. Từ lần sau có thể đăng nhập trực tiếp bằng Google.
+- **Email Gmail mới chưa có tài khoản:** nếu `PARKVIET_PUBLIC_REGISTRATION=true`, người dùng chỉ cần nhập tên cửa hàng để tạo tài khoản và mở cửa hàng mới; nếu tắt (`false`), hệ thống báo liên hệ quản trị viên để được cấp tài khoản.
+
 ### Cập nhật phiên bản & sao lưu
 
 ```bash

@@ -9,6 +9,16 @@ Rails.application.routes.draw do
         namespace :admin do
           resources :stores, only: [:create]
 
+          scope 'auth/google', controller: 'pos/google_auth' do
+            get '/', action: :show
+            get :start
+            get :callback
+            get :pending
+            delete :pending, action: :clear_pending
+            post :link
+            post :register
+          end
+
           namespace :pos do
             resource :registration, only: [:show, :create], controller: 'registrations'
             get 'configuration/staff', to: 'configuration_options#staff'

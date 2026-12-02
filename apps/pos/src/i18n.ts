@@ -60,6 +60,31 @@ const shell = {
       privacyPolicy: 'Privacy Policy',
       termsSuffix: '.',
       termsRequired: 'Please agree to the Terms of Service and Privacy Policy to continue.',
+      orContinueWith: 'or',
+      continueWithGoogle: 'Continue with Google',
+      registerWithGoogle: 'Sign up with Google',
+      googleLinkTitle: 'Link your Google account',
+      googleLinkIntro:
+        'An account with this email already exists. Enter your current password to confirm and link it with Google. Next time you can sign in directly with Google.',
+      googleLinkSubmit: 'Confirm & link account',
+      googleLinkCancel: 'Cancel',
+      googleLinkWrongPassword: 'Incorrect password. Please try again.',
+      googleLinkExpired:
+        'Your Google linking session has expired. Please sign in with Google again.',
+      googleRegisterTitle: 'Complete your store setup',
+      googleRegisterIntro: 'Your Google account is verified. Enter your store name to get started.',
+      googleVerifiedEmail: 'Verified with Google',
+      googleError_access_denied: 'Google sign-in was cancelled.',
+      googleError_account_not_found:
+        'No account found for this Google email. Please contact your store administrator for access.',
+      googleError_account_deactivated: 'This account has been deactivated.',
+      googleError_already_linked: 'This email is already linked to a different Google account.',
+      googleError_email_not_verified: 'Your Google email address is not verified.',
+      googleError_invalid_state: 'Sign-in session expired or invalid. Please try again.',
+      googleError_google_disabled: 'Google sign-in is not enabled on this server.',
+      googleError_rate_limit_exceeded:
+        'Too many attempts. Please wait a few minutes and try again.',
+      googleError_default: 'Could not sign in with Google. Please try again.',
       loginTasks: {
         branches: {
           title: 'Branches & registers',
@@ -141,6 +166,30 @@ const shell = {
       termsSuffix: ' của ParkViet.',
       termsRequired:
         'Vui lòng đồng ý với Điều khoản sử dụng dịch vụ và Chính sách bảo mật để tiếp tục.',
+      orContinueWith: 'hoặc',
+      continueWithGoogle: 'Tiếp tục với Google',
+      registerWithGoogle: 'Đăng ký với Google',
+      googleLinkTitle: 'Liên kết tài khoản Google',
+      googleLinkIntro:
+        'Email này đã có tài khoản trên hệ thống. Nhập mật khẩu hiện tại để xác nhận và liên kết với Google. Từ lần sau bạn có thể đăng nhập trực tiếp bằng Google.',
+      googleLinkSubmit: 'Xác nhận & liên kết',
+      googleLinkCancel: 'Hủy',
+      googleLinkWrongPassword: 'Mật khẩu không đúng. Vui lòng thử lại.',
+      googleLinkExpired: 'Phiên liên kết Google đã hết hạn. Vui lòng bấm đăng nhập với Google lại.',
+      googleRegisterTitle: 'Hoàn tất tạo cửa hàng',
+      googleRegisterIntro:
+        'Tài khoản Google của bạn đã được xác minh. Nhập tên cửa hàng để bắt đầu ngay.',
+      googleVerifiedEmail: 'Đã xác minh qua Google',
+      googleError_access_denied: 'Bạn đã hủy đăng nhập với Google.',
+      googleError_account_not_found:
+        'Không tìm thấy tài khoản nào với email Google này. Vui lòng liên hệ quản trị viên để được cấp tài khoản.',
+      googleError_account_deactivated: 'Tài khoản này đã bị vô hiệu hóa.',
+      googleError_already_linked: 'Email này đã được liên kết với một tài khoản Google khác.',
+      googleError_email_not_verified: 'Email Google của bạn chưa được xác minh.',
+      googleError_invalid_state: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.',
+      googleError_google_disabled: 'Tính năng đăng nhập với Google chưa được bật trên máy chủ này.',
+      googleError_rate_limit_exceeded: 'Bạn thao tác quá nhiều lần. Vui lòng thử lại sau ít phút.',
+      googleError_default: 'Không thể đăng nhập với Google. Vui lòng thử lại.',
       loginTasks: {
         branches: {
           title: 'Chi nhánh & quầy',

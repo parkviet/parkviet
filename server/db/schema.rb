@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_071819) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -3805,6 +3805,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_110000) do
     t.index ["variant_id"], name: "index_spree_pos_modifier_options_on_variant_id"
     t.check_constraint "cost_price IS NULL OR cost_price >= 0::numeric", name: "chk_pos_modifier_options_cost"
     t.check_constraint "price_delta >= 0::numeric", name: "chk_pos_modifier_options_price"
+  end
+
+  create_table "spree_pos_oauth_identities", force: :cascade do |t|
+    t.bigint "admin_user_id", null: false
+    t.string "provider", limit: 32, null: false
+    t.string "uid", limit: 255, null: false
+    t.string "email", limit: 255, null: false
+    t.string "name", limit: 255
+    t.string "avatar_url", limit: 1024
+    t.datetime "linked_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["admin_user_id", "provider"], name: "idx_pos_oauth_identities_user_provider", unique: true
+    t.index ["admin_user_id"], name: "index_spree_pos_oauth_identities_on_admin_user_id"
+    t.index ["provider", "uid"], name: "idx_pos_oauth_identities_provider_uid", unique: true
   end
 
   create_table "spree_pos_offline_sales", force: :cascade do |t|
@@ -7630,6 +7645,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_110000) do
   add_foreign_key "spree_pos_modifier_groups", "spree_stores", column: "store_id"
   add_foreign_key "spree_pos_modifier_options", "spree_pos_modifier_groups", column: "modifier_group_id", on_delete: :cascade
   add_foreign_key "spree_pos_modifier_options", "spree_variants", column: "variant_id"
+  add_foreign_key "spree_pos_oauth_identities", "spree_admin_users", column: "admin_user_id"
   add_foreign_key "spree_pos_offline_sales", "spree_admin_users", column: "resolved_by_id"
   add_foreign_key "spree_pos_offline_sales", "spree_admin_users", column: "staff_id"
   add_foreign_key "spree_pos_offline_sales", "spree_pos_branches", column: "branch_id"

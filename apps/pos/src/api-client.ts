@@ -8,6 +8,14 @@ export function getAuthToken(): string | null {
   return currentToken
 }
 
+export function markSessionAuthenticated(): void {
+  try {
+    sessionStorage.setItem(LEGACY_AUTH_KEY, '1')
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
 async function ensureUser(res: AuthTokens): Promise<AuthTokens> {
   if (res.user && Array.isArray(res.user.stores)) {
     return res
@@ -79,6 +87,7 @@ const auth = {
       }
     }
     const res = await adminClient.auth.refresh()
+    markSessionAuthenticated()
     return ensureUser(res)
   },
   logout: async () => {
