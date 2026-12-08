@@ -19,7 +19,7 @@
     "api-key": "spree api-key"
   },
   "dependencies": {
-    "@spree/cli": "^3.8.1",
+    "@spree/cli": "^3.8.2",
     "@spree/docs": "latest"
   }
 }
